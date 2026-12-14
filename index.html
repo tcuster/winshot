@@ -7,16 +7,32 @@
 <meta name="description" content="One-page D20 fantasy one-shots and 5-session branching campaigns from a single line of text.">
 <meta name="theme-color" content="#9b2226">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" id="favicon" href="icon.svg" type="image/svg+xml">
+<script>
+/* Theme chosen before first paint: saved choice, else the device setting. */
+(function(){var t;try{t=localStorage.getItem("ws-theme")}catch(e){}
+if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
+document.documentElement.dataset.theme=t;})();
+</script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#faf8f3;--ink:#23201b;--mut:#6b6458;--line:#e4ddd0;--card:#fff;--acc:#9b2226;--gold:#b08d3a;--chip:#f1ece2}
-@media (prefers-color-scheme:dark){:root{--bg:#17150f;--ink:#ece6da;--mut:#a39a8a;--line:#3a352b;--card:#1f1c15;--acc:#d0464b;--gold:#d4b25e;--chip:#2a261d}}
+:root{color-scheme:light;--bg:#faf8f3;--ink:#23201b;--mut:#6b6458;--line:#e4ddd0;--card:#fff;--acc:#9b2226;--gold:#b08d3a;--chip:#f1ece2;--logo-hex:#9b2226;--logo-line:#fff}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17150f;--ink:#ece6da;--mut:#a39a8a;--line:#3a352b;--card:#1f1c15;--acc:#d0464b;--gold:#d4b25e;--chip:#2a261d;--logo-hex:#d0464b;--logo-line:#17150f}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#17150f;--ink:#ece6da;--mut:#a39a8a;--line:#3a352b;--card:#1f1c15;--acc:#d0464b;--gold:#d4b25e;--chip:#2a261d;--logo-hex:#d0464b;--logo-line:#17150f}}
+html.theming,html.theming *,html.theming *::before,html.theming *::after{transition:background-color .5s ease,color .5s ease,border-color .5s ease,fill .5s ease,stroke .5s ease,box-shadow .5s ease,opacity .5s ease,transform .5s ease!important}
+@media (prefers-reduced-motion:reduce){html.theming,html.theming *{transition-duration:.01s!important}}
+#theme{position:absolute;top:14px;right:16px;width:38px;height:38px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+#theme:hover{border-color:var(--mut)}
+#theme svg{width:20px;height:20px;grid-area:1/1}
+#theme .sun,#theme .moon{transition:opacity .5s ease,transform .5s ease}
+:root[data-theme=dark] #theme .sun,#theme .moon{opacity:0;transform:rotate(-90deg) scale(.5)}
+:root[data-theme=dark] #theme .moon{opacity:1;transform:none}
+body.res #theme{position:static;order:2}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input{font:inherit;color:inherit}
 a{color:var(--acc)}
-#top{display:flex;flex-direction:column;align-items:center;padding:22vh 16px 24px;transition:padding .2s}
+#top{position:relative;display:flex;flex-direction:column;align-items:center;padding:22vh 16px 24px;transition:padding .2s}
 #logo{font:700 clamp(56px,11vw,92px)/1 Georgia,"Palatino Linotype","Book Antiqua",serif;color:var(--ink);text-decoration:none;letter-spacing:-.02em;display:inline-flex;align-items:baseline;white-space:nowrap}
 #logo svg{width:.74em;height:.74em;margin:0 .02em;transform:translateY(.06em);color:var(--acc)}
 #tagline{margin:.6em 0 1.6em;color:var(--mut);font-style:italic;font-family:Georgia,serif}
@@ -111,7 +127,8 @@ body.res footer{display:none}
 </head>
 <body class="home">
 <header id="top">
-  <a id="logo" href="./" aria-label="WinShot home">WinSh<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,3 91,26.5 91,73.5 50,97 9,73.5 9,26.5" fill="currentColor"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" opacity=".9"><polygon points="50,24 76,68 24,68"/><path d="M50,3 50,24 9,26.5 M50,24 91,26.5 M24,68 9,26.5 M24,68 9,73.5 M24,68 50,97 M76,68 91,26.5 M76,68 91,73.5 M76,68 50,97"/></g></svg>t</a>
+  <a id="logo" href="./" aria-label="WinShot home">WinSh<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,3 91,26.5 91,73.5 50,97 9,73.5 9,26.5" fill="var(--logo-hex)"/><g fill="none" stroke="var(--logo-line)" stroke-width="3.2" stroke-linejoin="round" opacity=".9"><polygon points="50,24 76,68 24,68"/><path d="M50,3 50,24 9,26.5 M50,24 91,26.5 M24,68 9,26.5 M24,68 9,73.5 M24,68 50,97 M76,68 91,26.5 M76,68 91,73.5 M76,68 50,97"/></g></svg>t</a>
+  <button id="theme" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
   <p id="tagline">Every session is a WinShot.</p>
   <form id="q" autocomplete="off">
     <input id="qi" type="text" aria-label="Describe your one-shot, or paste a WinShot code">
@@ -610,6 +627,18 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-nav]");if(
 window.addEventListener("popstate",route);
 let ex=0;$("#qi").placeholder=EXAMPLES[0];setInterval(()=>{if(document.body.classList.contains("home")){ex=(ex+1)%EXAMPLES.length;$("#qi").placeholder=EXAMPLES[ex];}},3500);
 route();
+/* ---- light / dark theme ---- */
+const ROOT=document.documentElement,THEMEC={light:"#9b2226",dark:"#17150f"},darkMQ=matchMedia("(prefers-color-scheme:dark)");
+let themeT;
+function applyTheme(t,animate){
+  if(animate){ROOT.classList.add("theming");clearTimeout(themeT);themeT=setTimeout(()=>ROOT.classList.remove("theming"),550);}
+  ROOT.dataset.theme=t;
+  const nx=t==="dark"?"light":"dark",b=$("#theme");b.title="Switch to "+nx+" mode";b.setAttribute("aria-label",b.title);
+  $("#favicon").href=t==="dark"?"icon-dark.svg":"icon.svg";
+  document.querySelector('meta[name="theme-color"]').content=THEMEC[t];}
+$("#theme").addEventListener("click",()=>{const t=ROOT.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("ws-theme",t)}catch(e){}applyTheme(t,true);});
+darkMQ.addEventListener("change",e=>{let saved;try{saved=localStorage.getItem("ws-theme")}catch(_){}if(!saved)applyTheme(e.matches?"dark":"light",true);});
+applyTheme(ROOT.dataset.theme,false);
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
