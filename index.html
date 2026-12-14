@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinShot</title>
+<meta name="description" content="One-page D20 fantasy one-shots and 5-session branching campaigns from a single line of text.">
+<meta name="theme-color" content="#9b2226">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#faf8f3;--ink:#23201b;--mut:#6b6458;--line:#e4ddd0;--card:#fff;--acc:#9b2226;--gold:#b08d3a;--chip:#f1ece2}
+@media (prefers-color-scheme:dark){:root{--bg:#17150f;--ink:#ece6da;--mut:#a39a8a;--line:#3a352b;--card:#1f1c15;--acc:#d0464b;--gold:#d4b25e;--chip:#2a261d}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}
+a{color:var(--acc)}
+#top{display:flex;flex-direction:column;align-items:center;padding:22vh 16px 24px;transition:padding .2s}
+#logo{font:700 clamp(56px,11vw,92px)/1 Georgia,"Palatino Linotype","Book Antiqua",serif;color:var(--ink);text-decoration:none;letter-spacing:-.02em;display:inline-flex;align-items:baseline;white-space:nowrap}
+#logo svg{width:.74em;height:.74em;margin:0 .02em;transform:translateY(.06em);color:var(--acc)}
+#tagline{margin:.6em 0 1.6em;color:var(--mut);font-style:italic;font-family:Georgia,serif}
+#q{width:100%;max-width:620px;display:flex;flex-direction:column;align-items:center}
+#qi{width:100%;padding:13px 22px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:17px;outline:none;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+#qi:focus{box-shadow:0 1px 8px rgba(0,0,0,.14);border-color:transparent}
+#chips{min-height:30px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--chip);color:var(--mut)}
+.chip b{color:var(--ink);font-weight:600}
+#btns{display:flex;gap:10px;margin-top:8px}
+.btn{border:1px solid var(--line);background:var(--chip);padding:8px 16px;border-radius:6px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+#help{margin-top:14px;font-size:13px;color:var(--mut);cursor:pointer;background:none;border:0;text-decoration:underline}
+#vocab{display:none;max-width:620px;font-size:13px;color:var(--mut);margin-top:10px}
+#vocab.on{display:block}
+#vocab p{margin:.3em 0}
+#recent{margin-top:28px;width:100%;max-width:620px;font-size:14px}
+#recent h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 6px;text-align:center}
+#recent a{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--ink)}
+#recent a:hover{background:var(--chip)}
+#recent small{color:var(--mut)}
+body.res #top{flex-direction:row;flex-wrap:wrap;gap:6px 18px;padding:14px 20px;border-bottom:1px solid var(--line);align-items:center}
+body.res #logo{font-size:34px}
+body.res #tagline,body.res #recent,body.res #help,body.res #vocab{display:none}
+body.res #q{flex-direction:row;flex-wrap:wrap;max-width:none;flex:1;gap:8px;align-items:center}
+body.res #qi{flex:1;min-width:220px;max-width:560px;padding:9px 18px;font-size:15px}
+body.res #chips{min-height:0;margin:0;order:3;width:100%;justify-content:flex-start}
+body.res #btns{margin:0}
+main{max-width:980px;margin:0 auto;padding:0 18px 60px}
+body.home main{display:none}
+#crumbs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+#crumbs a,#crumbs span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--chip);color:var(--mut);text-decoration:none}
+#crumbs .cur{background:var(--ink);color:var(--bg)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:26px 30px;margin-top:14px}
+.sheet h1{font:700 30px/1.15 Georgia,serif;margin:0}
+.pitch{font:italic 17px Georgia,serif;margin:6px 0 4px}
+.meta{font-size:13px;color:var(--mut)}
+.code{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;font-size:13px}
+.code code{background:var(--chip);padding:3px 8px;border-radius:4px;font-size:12.5px;word-break:break-all}
+.lnk{background:none;border:0;color:var(--acc);cursor:pointer;font-size:13px;padding:0;text-decoration:underline}
+h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--acc);margin:0 0 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 26px;margin-top:18px}
+.box p{margin:.15em 0}
+.lbl{color:var(--mut);font-size:13px}
+.doom{border-left:3px solid var(--acc);padding:8px 12px;background:var(--chip);border-radius:0 6px 6px 0;margin-top:18px;font-size:14px}
+.doom p{margin:.2em 0}
+.meter{letter-spacing:2px;color:var(--acc)}
+.prev{margin-top:16px;font-size:14px}
+.prev ul{margin:.2em 0;padding-left:18px}
+.beats{margin-top:20px}
+.beat{display:grid;grid-template-columns:34px 1fr;gap:0 10px;padding:9px 0;border-top:1px solid var(--line)}
+.beat .num{font:700 22px Georgia,serif;color:var(--gold);text-align:center}
+.beat h3{margin:0;font-size:15.5px}
+.beat h3 small{font-weight:400;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-left:6px}
+.beat p{margin:.15em 0;font-size:14.5px}
+.enc{display:inline-block;font-size:12.5px;background:var(--chip);border-radius:4px;padding:1px 7px;margin-right:6px}
+.d-easy{color:#3a7d44}.d-medium{color:#b08d3a}.d-hard{color:#c4581f}.d-deadly{color:var(--acc);font-weight:700}
+.npcs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+.npc{border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px}
+.npc b{display:block;font-size:14px}
+.npc i{color:var(--mut);display:block;margin-bottom:3px}
+.npc p{margin:.1em 0}
+.tip{margin-top:16px;font-size:13px;color:var(--mut);font-style:italic}
+.outcome{margin-top:16px;padding:16px 18px;border:1px dashed var(--line);border-radius:10px}
+.outcome .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.costs{display:none;flex-direction:column;gap:6px;margin-top:10px}
+.costs.on{display:flex}
+.costs .btn{text-align:left}
+.epi{font:italic 17px Georgia,serif}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+footer{text-align:center;font-size:12px;color:var(--mut);padding:20px}
+body.res footer{display:none}
+@media (max-width:720px){.grid{grid-template-columns:1fr}.npcs{grid-template-columns:1fr 1fr}.sheet{padding:18px}#top{padding-top:14vh}}
+@media print{
+ @page{margin:9mm}
+ html,body{background:#fff;color:#000;font-size:9.5px;line-height:1.3}
+ .grid{grid-template-columns:1fr 1fr!important}.npcs{grid-template-columns:repeat(4,1fr)!important}
+ .box p,.grid p{font-size:9.5px}h2{font-size:8.5px;margin-bottom:2px}.meta,.code{font-size:9px}.code{margin-top:4px}
+ .doom{margin-top:6px;padding:4px 8px}.prev{margin-top:6px}.enc{font-size:9px}
+ #top,#crumbs,.outcome,.tools,footer,.code .lnk{display:none!important}
+ main{padding:0;max-width:none}
+ .sheet{border:0;padding:0;margin:0}
+ .sheet h1{font-size:20px}.pitch{font-size:12px}
+ .grid{gap:6px 18px;margin-top:8px}.beats{margin-top:8px}.beat{padding:4px 0}
+ .beat p,.prev,.doom{font-size:9.5px}.beat h3{font-size:10.5px}.beat .num{font-size:13px}
+ .npc{font-size:8.5px;padding:3px 5px}.npc b{font-size:9.5px}.npc p{margin:0}
+ .doom,.enc,.code code{background:#f2f2f2}
+ .tip{margin-top:6px}.lbl,.beat h3 small{font-size:inherit}
+}
+</style>
+</head>
+<body class="home">
+<header id="top">
+  <a id="logo" href="./" aria-label="WinShot home">WinSh<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,3 91,26.5 91,73.5 50,97 9,73.5 9,26.5" fill="currentColor"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" opacity=".9"><polygon points="50,24 76,68 24,68"/><path d="M50,3 50,24 9,26.5 M50,24 91,26.5 M24,68 9,26.5 M24,68 9,73.5 M24,68 50,97 M76,68 91,26.5 M76,68 91,73.5 M76,68 50,97"/></g></svg>t</a>
+  <p id="tagline">Every session is a WinShot.</p>
+  <form id="q" autocomplete="off">
+    <input id="qi" type="text" aria-label="Describe your one-shot, or paste a WinShot code">
+    <div id="chips"></div>
+    <div id="btns"><button class="btn pri" type="submit">Generate</button><button class="btn" type="button" id="lucky">Roll the Dice</button></div>
+  </form>
+  <button id="help" type="button">What can I type?</button>
+  <div id="vocab"></div>
+  <section id="recent"></section>
+</header>
+<main id="out"></main>
+<footer>Every result is a permanent link. Works offline once loaded.</footer>
+
+<script>
+"use strict";
+/* ============================== DATA (tables v1) ==============================
+   Tagged entries: "#HGCR" limits to tones (Heroic, Grim, Comedic, hoRror) and is
+   favored in them; "@1234" limits to tiers. Tables for a released version are
+   frozen: changing them changes what old codes produce. Add WS2 tables instead. */
+const VER = 1, MAXS = 5;
+const TONE = {
+  HER:{k:"H",name:"Heroic",w:["heroic","epic","high fantasy","hopeful","classic","noble"]},
+  GRM:{k:"G",name:"Grim",w:["grim","dark","gritty","bleak","brutal","grimdark"]},
+  CMC:{k:"C",name:"Comedic",w:["comedic","comedy","funny","silly","lighthearted","light-hearted","goofy","whimsical"]},
+  HOR:{k:"R",name:"Horror",w:["horror","scary","creepy","spooky","terrifying","haunted","eerie"]}
+};
+const ADJ = {H:["Gilded","Last","Burning","Shattered","Silver","Unbroken"],G:["Bloodless","Rotten","Quiet","Ashen","Hungry","Iron"],C:["Missing","Borrowed","Unfortunate","Slightly Cursed","Overdue","Very Large"],R:["Whispering","Faceless","Weeping","Hollow","Drowned","Pale"]};
+const TIPS = {
+  H:["Let the heroes be seen: give every victory a witness.","Villains should be bold, and say so out loud.","End each scene on a rising note."],
+  G:["Every win costs something the players can see.","NPCs lie whenever it serves them.","Describe the weather, the hunger, the cold."],
+  C:["Let NPCs commit fully to bad ideas.","Failures should be funny, never humiliating.","Give the villain one sympathetic, ridiculous need."],
+  R:["Describe sounds before sights.","Keep the threat off-screen until beat 4.","Let something wrong be ignored by every NPC."]
+};
+const BIOME = {
+ FOR:{name:"Forest",w:["forest","woods","woodland","jungle","grove","wilds"],pre:["Ash","Oak","Thorn","Elder","Briar","Fox","Hollow","Green"],
+  sites:["woodcutters' camp","ring of standing stones","hollow giant oak","overgrown shrine","charcoal burners' clearing","old hunting lodge","moss-choked ravine"],
+  sense:["Birdsong stops all at once.","Resin and leaf-rot hang in the air.","Light comes down in green coins.","Roots knot the path like fingers.","Distant axe-strokes that no one is making.","Fog pools ankle-deep between the trunks."],
+  haz:["tangled undergrowth","a rotten log bridge","a hornet-thick hollow","pathless thickets"],
+  c:["wolves,goblins,bandits,giant spiders|dire wolf,goblin chieftain,bandit captain,giant boar","gnolls,worgs,hobgoblins,blight-shamblers|werewolf,spider matriarch,green hag,troll","trolls,wild hunt riders,awakened trees|fey knight,elder treant,young green dragon","fey knights,giant elk-riders,thorn horrors|ancient green dragon,archfey huntsman,primordial forest spirit"]},
+ SWP:{name:"Swamp",w:["swamp","bog","marsh","fen","mire","bayou","wetlands","wetland"],pre:["Mire","Reed","Black","Fen","Sallow","Moss","Murk","Heron"],
+  sites:["sunken chapel","stilt village","drowned causeway","heron-bone shrine","peat-cutters' camp","lantern-lit hummock","half-sunk barge"],
+  sense:["Water ticks and gulps beneath the reeds.","Marsh-light drifts just out of reach.","The air is warm and tastes of iron.","Every footprint fills with black water.","Frogsong rises, then stops.","Mosquitoes in clouds that sound like whispering."],
+  haz:["sucking mud","a hidden sinkhole","bog gas","leech-thick shallows"],
+  c:["frogfolk raiders,giant leeches,bloodbats,zombies|giant crocodile,lizardfolk shaman,will-o'-wisp","lizardfolk warriors,bog zombies,ghouls|green hag,swamp troll,living ooze","trolls,hag-thralls,wraiths|hag coven,hydra,young black dragon","demonic toads,wraith legions,drowned giants|ancient black dragon,elder hydra,swamp titan"]},
+ MTN:{name:"Mountains",w:["mountain","mountains","peaks","peak","hills","highlands","cliffs","alpine"],pre:["Stone","High","Crag","Iron","Eagle","Storm","Grey"],
+  sites:["abandoned watchtower","goat-track pass","dwarven waystation","cliffside monastery","collapsed mine adit","giant's cairn"],
+  sense:["Wind that never once stops.","Loose scree chatters downhill.","Thin air: every breath counts.","An eagle circling, patient.","Snowmelt roars somewhere below.","Stone still warm with old sun."],
+  haz:["a rockslide","a crumbling ledge","thin air","a sudden whiteout"],
+  c:["kobolds,orc raiders,harpies|orc warchief,ogre,griffon","ogres,harpies,hobgoblin legionnaires|hill giant,manticore,wyvern","stone giants,trolls,griffon riders|stone giant chieftain,roc,young red dragon","fire giants,storm elementals,giant warbands|ancient red dragon,storm giant king,mountain titan"]},
+ DES:{name:"Desert",w:["desert","dunes","dune","sand","wastes","badlands","oasis","salt flats"],pre:["Sun","Dust","Salt","Red","Mirage","Copper"],
+  sites:["half-buried temple","dry oasis","salt-flat caravanserai","sandstone canyon","toppled colossus","wind-scoured necropolis"],
+  sense:["Heat shimmer bends the horizon.","Sand hisses against stone all night.","The cold after sunset bites hard.","Bleached bones half-swallowed by dunes.","A faint ringing of distant bells.","Salt crust cracks underfoot."],
+  haz:["a sandstorm","quicksand","the noonday heat","a collapsing dune"],
+  c:["giant scorpions,jackals,skeletons|raider chieftain,giant scorpion,dust elemental","mummies,gnoll raiders,giant vultures|mummy,lamia,burrowing sandwyrm","mummies,dust elementals,sphinx-guardians|mummy lord,sphinx,young blue dragon","efreet,undead legions,sand titans|ancient blue dragon,efreeti sultan,god-king's corpse"]},
+ CST:{name:"Coast",w:["coast","coastal","sea","ocean","island","islands","port","harbor","harbour","beach","pirate","pirates","shore","ship"],pre:["Gull","Salt","Wreck","Tide","Brine","Anchor","Shell"],
+  sites:["lighthouse on the point","smugglers' sea-cave","tidal island chapel","wreck on the shoals","fishing hamlet's net-sheds","sea-stack ruin"],
+  sense:["Salt spray and hot tar.","Gulls fighting over something best not seen.","The tide's slow breathing.","A fog-horn, far off, with no ship.","Barnacles on stones far above the waterline.","Rope creaking like a voice."],
+  haz:["a rising tide","slick rocks","a rip current","rotten pier boards"],
+  c:["pirates,fishfolk raiders,giant crabs|pirate captain,sea hag,reef shark","drowned sailors,pirate marines,sea-ghouls|sea serpent,water elemental,pirate warlock","sea trolls,drowned knights,water elementals|dragon turtle,kraken-spawn,pirate lord","storm elementals,abyssal sea-devils,drowned legions|kraken,ancient dragon turtle,sea titan"]},
+ TUN:{name:"Tundra",w:["tundra","snow","snowy","ice","frozen","arctic","winter","glacier","frost","north"],pre:["Frost","Winter","White","Rime","Bleak","North"],
+  sites:["ice-locked longhouse","frozen lake shrine","glacier crevasse","whalebone cairn","snowed-in trading post","aurora-lit barrow"],
+  sense:["Snow that squeaks underfoot.","Breath freezes in the beard.","The aurora flickers like a warning.","Ice groans across the lake.","Silence so total the ears ring.","A lone howl, answered from everywhere."],
+  haz:["thin ice","a blizzard","an avalanche","killing cold"],
+  c:["wolves,snow goblins,frozen dead|winter wolf,yeti,bandit jarl","yetis,ice trolls,frost wights|frost giant scout,abominable yeti,young white dragon","frost giants,ice wraiths,winter wolves|frost giant jarl,ice wurm,adult white dragon","frost giant warbands,rime elementals,ice wraiths|ancient white dragon,winter titan,frost queen's champion"]},
+ CTY:{name:"City",w:["city","urban","streets","sewers","sewer","capital","metropolis","palace","court"],pre:["Kings","Market","Old","Bridge","High","Saint"],
+  sites:["flooded sewer junction","shuttered opera house","night market","guildhall rooftop","condemned tenement","old bell tower","noble's walled garden"],
+  sense:["Chamberpots and fresh bread in one breath.","Bells from three temples, out of time.","Lamplight wobbling on wet cobbles.","Crowds that part for the wrong people.","Smoke from a thousand chimneys.","A rat watching too intently."],
+  haz:["a collapsing roof","a crowd stampede","a sewer flood","the city watch"],
+  c:["thugs,cultists,giant rats|gang boss,wererat,corrupt watch sergeant","guild enforcers,ghouls,wererats|vampire spawn,veteran duelist,battle mage","assassins,gargoyles,vampire spawn|vampire,rakshasa,guildmaster assassin","vampires,infernal agents,golem guards|elder vampire,archdevil's envoy,lich"]},
+ CAV:{name:"Caverns",w:["cave","caves","caverns","cavern","underground","underdark","mine","mines","tunnels","depths","subterranean"],pre:["Deep","Gloom","Under","Glitter","Echo","Black"],
+  sites:["fungus forest","underground river ford","abandoned dwarf-hold gate","crystal grotto","bat-choked chimney","lightless lake"],
+  sense:["Dripping water marks time.","Glowing fungus pulses faintly.","Echoes come back wrong.","Cold air rises from below.","A mineral taste on every breath.","Total dark beyond the torchlight."],
+  haz:["a sheer drop","bad air","a flooded passage","an unstable ceiling"],
+  c:["kobolds,cave goblins,giant bats|goblin shaman,giant centipede,ochre ooze","deep dwarves,ghouls,giant spiders|cave troll,spider priestess,gelatinous ooze","cave trolls,deep dwarves,fungus zombies|medusa,great tunnel wurm,elder ooze","earth elementals,shadow legions,stone horrors|primordial earth elemental,ancient shadow dragon,the hungering deep"]}
+};
+const DIFF = ["easy","medium","hard","deadly"], MULT = [0.75,1,1.5,2];
+const FN = ["Entrance","Challenge","Setback","Climax","Revelation"];
+const D = {
+ first:["Aldric","Brenna","Cassia","Dorian","Edda","Fennick","Garrow","Hesper","Isolde","Jory","Kestrel","Lorcan","Maren","Odo","Perrin","Quill","Rowan","Sabine","Tobin","Una","Viggo","Wren","Yorick","Zenna","Aurelie","Bram","Celyn","Davin","Elspeth","Fiora","Gideon","Hale","Ilse","Jasper","Kaida","Lisbet","Mordecai","Nell","Orla","Pim","Rhosyn","Silas","Tamsin","Ulric","Vesna","Wystan","Ysolde","Anselm","Bryony","Corvin","Dagny","Emrys","Flint","Greer","Hollis","Ivo","Juniper","Linnea","Merrow","Osric","Petra","Roderick","Saoirse","Thea"],
+ surA:["Ash","Black","Bright","Cold","Crow","Deep","Fair","Gold","Grey","Hart","Iron","Long","Marsh","North","Oak","Raven","Red","Stone","Thorn","White","Wolf","Fen"],
+ surB:["wood","well","ford","croft","mere","by","ley","water","mont","wick","brook","field","hill","gate"],
+ townSuf:["wick","hollow","mere","stead","ford","by","ton","gate","march","haven","well","combe"],
+ epithets:["the Pale","Ninefingers","the Smiling","of the Grey Hand","the Unburied #GR","the Kind","Saltblood","the Patient","Goldtongue","the Last","the Slightly Inconvenient #C","Who Must Not Be Interrupted #C","the Faceless #R","the Bright #H"],
+ beastNames:["Old Gnashjaw","the Widowmaker","Redmaw","the Hollow Stag","Grandmother Teeth","Nine-Scar","the Quiet One","Ashback","Hookjaw","Old Lantern-Eyes","Mister Whiskers #C","Big Clarence #C","the Pale Thing #R","Mother Splinter #GR"],
+ tokens:["black feather","wax doll","copper coin bent double","sprig of nightshade","chalk circle","knot of red thread"],
+ patrons:[["the village reeve","an innkeeper","the miller's widow","a temple acolyte","a hedge-witch","a retired adventurer"],["a baron's steward","a guild master","an abbess","a merchant princess","a captain of the watch"],["a duke","a high priestess","the royal spymaster","an archmage"],["the queen","a celestial herald","a dragon in human guise","the voice of the archmages' council"]],
+ offers:[["a purse of silver and free lodging","the deed to a small cottage","a family heirloom blade","a favor from the whole village"],["a heavy bounty in gold","a minor title and land grant","guild membership and contacts","a well-made magic item"],["a fortune in gems","a keep and its lands","royal pardons, no questions asked","access to a forbidden library"],["a kingdom's open gratitude","one precise, single-use wish","an artifact from the royal vault","a seat on a ruling council"]],
+ hides:["they caused this years ago, by accident","they owe the antagonist money","they're dying and need this done for their heir","they've hired a second group as backup","they know the antagonist personally, intimately","they mean to keep the reward they promised","a prophecy named the party, and they believe it","they're being blackmailed","they are not who they say they are","they only care about one item the party will find"],
+ wants:["to leave this town for good","respect from their family","revenge for an old wrong","to pay off a crushing debt","to protect a secret love","to be left alone","proof they were right","a good harvest and no trouble","to be a hero, just once","a cure for a sick child","a seat on the local council","to find a missing sibling","money, simply, and lots of it","forgiveness for something they did","to see the world","peace at any cost"],
+ quirks:["never sits down","speaks in proverbs, half invented","laughs at the wrong moments","keeps a pet rat named after a king","is always eating","cannot whisper","stares at people's hands","constantly polishes something","smells strongly of lavender","keeps a tally of everything","won't say a certain name","is painfully formal","is superstitious about counting","hums the same tune","jokes about their missing fingers","repeats the last word you said","sketches everyone they meet","is always cold, always bundled up","gives the party nicknames","has strong opinions on all weather","insists they used to be famous #C","commits to every bit far too long #C","consults their hat before deciding #C","flinches at bells #GR","has a cough that sounds like whispering #R","doesn't blink enough #R"],
+ secrets:["is the antagonist's informant","stole the thing everyone is looking for","owes money to the wrong people","has a forbidden spell-gift","deserted from an army","is the patron's unacknowledged child","knows the twist and is afraid","witnessed the inciting crime","is far older than they look","plans to betray their employer","is a noble in hiding","is cursed and hiding the symptoms","was the last to see the victim","died a week ago and hasn't noticed #R","is secretly a superb swordfighter","is in love with the antagonist"],
+ coin:["a modest purse","a strongbox of gold","a small fortune in gems","a dragon's ransom"],
+ mat:["silver","bone","blackwood","glass","bronze","star-iron","coral","amber"],
+ obj:["ring","dagger","lantern","compass","circlet","cloak-pin","flute","shield","quill","key"],
+ prop:["that hums near the undead","that is always warm","that cannot stay lost for long","engraved with a map that changes","that whispers when a liar speaks","that glows faintly in moonlight","that once belonged to a saint","that no dog will approach","that sings off-key when danger nears #C","that weeps on the anniversary of a death #GR"],
+ costs:[["esc","{villain} escapes: wounded, humiliated, and coming back."],["ally","{patron} dies in the chaos."],["npc","{npc2} is lost: dead, taken, or turned."],["place","{town} burns, or falls to the enemy."],["leak","The enemy learns the party's names and faces."],["doom","Something {villainShort} began reaches its true master. The doom stirs."],["reward","The reward is lost, stolen, or turns out to be cursed."],["rep","The party takes the blame; {town} wants them gone."]],
+ ruinT:["the Vault of {N}","{N}'s Barrow","the Sunken Halls of {N}","the Spire of {N}","the Tomb of {N}"],
+ cultAdj:["Ninefold","Crimson","Hollow","Pale","Sleepless","Sunken","Ashen","Velvet"],
+ cultOrd:["Choir","Lantern","Circle","Hand","Brotherhood","Congregation","Wake"],
+ entities:["a drowned god","a hungering star","the Mother of Moths","the King in Ash","the Thing Under the Hill","a god with no name"]
+};
+const ARCH = {
+ INV:{name:"Investigation",w:["investigation","investigate","mystery","murder","detective","whodunit","intrigue"],
+  pitch:"A death in {town} that someone powerful wants forgotten.",
+  titles:["The {adj} {noun}","Murder at {town}","The {noun} of {town}"],nouns:["Ledger","Mask","Witness","Lantern","Seal","Bell","Letter"],
+  extra(r,t,u){t.victim=pname(r,u)+" "+sname(r);t.victimRole=r.pick(["the toll-keeper","the beloved healer","a retired captain","the tax assessor","the chapel bell-ringer","a visiting cartographer"]);},
+  ants:["a respected magistrate hiding a smuggling ring @12","a shapeshifter wearing a dead man's face @123","a guild of poisoners posing as a charity @23","a vampire spawn feeding under a noble's protection @23 #GR","a court mage rewriting memories @34","a doppelganger cabal that has replaced half the council @34","a fallen saint whose miracles cost lives @4","a jealous apprentice with a stolen spellbook @1 #HC","a fey noble playing a game with mortal pieces @234"],
+  motives:["bury a crime that would ruin them","inherit what the victim stood to gain","silence the only witness to an old betrayal","harvest something only the living can give","win a wager with something far worse"],
+  whyNow:["an inspector arrives at the next new moon","the victim had just found proof","a rival is about to expose them","the last piece of their plan arrives by caravan in two days","their disguise is starting to fail"],
+  weak:["their accomplice is wavering and can be turned","they're vain: they'll boast once they think they've won","they kept a written record they can't bear to destroy","one witness survived and is in hiding","they must return to the same place every night"],
+  hooks:["{victim}, {victimRole} of {town}, is found dead behind a door bolted from the inside. {patron} wants the truth before the town hangs the wrong person.","Three people in {town} have vanished in three nights, each leaving behind a single {token}. {patron} hires the party quietly: the fourth disappearance is due tonight.","A sealed letter naming the party arrives from {victim}, who was buried a week ago.","{town}'s well has been poisoned and a stranger jailed for it. {patron} is certain the stranger is innocent.","Everyone in {town} has lost the same day from memory. {patron} lost it too, and found blood on their sleeve. #GR","The prize marrow of {town}'s harvest fair has been kidnapped, and the ransom note demands an apology. {patron} is beside themselves. #C"],
+  clocks:["Each night another {token} appears, and another person disappears.","In three days the accused hangs at dawn.","The evidence burns at the next market day, when the archive is 'cleaned'.","{villainShort} leaves {town} by ship in four days, with everything."],
+  beats:[
+   [["The Scene","the victim's house in {town}","A room locked from the inside, a wrong smell, and locals crowding the door, contradicting each other.","exploration:easy","A {token} left where only someone the victim trusted could have placed it."],["The Cold Trail","the {site} outside {town}","Where the last victim was seen. Tracks begin, then simply stop.","exploration:easy","Bootprints in mud that isn't from anywhere near {town}."],["The Wake","a crowded funeral wake in {town}","Everyone came to mourn, or to make sure.","social:easy","One mourner is wearing the victim's ring."]],
+   [["Interrogations","the {town} watchhouse","Three suspects, three alibis, one lie each. The watch captain wants it closed today.","social:medium","Two alibis share an impossible detail."],["The Archive","a dusty records hall","Ledgers, deeds, and one page cut out with a razor.","puzzle:medium","The index for the missing page names a property out at the {site}."],["Rumor Market","{town}'s tavern on a busy night","Gossip is cheap; the truth costs a favor.","social:medium","A drunk's story puts {npc2} near the scene."]],
+   [["Framed","{town} square","The party's evidence is turned against them, and the watch arrives to arrest someone.","social:hard","Whoever framed them knew details only the watch had."],["The Silent Witness","the {site}","The witness is found, dead or worse: changed.","combat:medium","The killer left in haste and dropped a monogrammed glove."],["Knives in the Dark","a narrow lane at night","Hired blades come to end the inquiry.","combat:hard","They were paid in coins from {villainShort}'s own strongbox."]],
+   [["Unmasking","{villainShort}'s residence","Confront the culprit with the proof. They fight, or they run.","boss:hard"],["The Hidden Room","a cellar beneath the {site}","The truth is down here, and so is {villainShort}.","boss:hard"],["Before the Drop","the gallows in {town} square","Prove it in front of everyone before the trapdoor opens.","boss:deadly"]],
+   [["Aftermath","{town}","The town reckons with what it allowed, and {patron}'s secret surfaces.","social:easy"],["The Ledger","{villainShort}'s strongbox","Names of others who were involved. Some are powerful.","exploration:easy"],["Loose Thread","the {site}","The {token}s were never {villainShort}'s idea. Someone else gave the order.","exploration:easy"]]],
+  twists:["{patron} committed the first crime; {villainShort} only covered it up.","There are two killers, and they don't know about each other.","{victim} faked their death, and {villainShort} knows it.","The watch captain is protecting {villainShort} out of love, not money.","The real target was never the victim; it was {patron}.","The 'crime' was a mercy the victim asked for. #GR","The culprit is a very guilty goat. Mostly. #C"],
+  payoffs:["{town} owes the party a debt it will try to repay.","The watch captain becomes a useful contact.","{victim}'s family gifts the party their name and protection.","The party's reputation as solvers of the unsolvable spreads."],
+  roles:["the watch captain","a nervous clerk","the victim's heir","a gossiping innkeeper","an unwelcome stranger","the town physician"]},
+ HNT:{name:"Monster Hunt",w:["hunt","hunting","monster","beast","bounty","creature"],
+  pitch:"{villain} is killing around {town}, and it isn't hunting at random.",
+  titles:["The {adj} {noun}","Hunting {villainShort}","The {noun} of {town}"],nouns:["Hunt","Fang","Trophy","Bounty","Spoor","Howl"],
+  extra(){},
+  ants:["a man-eating dire boar @1","a wolf pack-mother grown unnaturally large @1","a venomous spider-queen @12","a cursed werebeast @12 #GR","a manticore with a taste for travelers @2","a wyvern nesting too close to the road @2","a hydra fattened on battlefield dead @3","a young dragon claiming the valley @3","a corrupted elder beast awakened by old magic @34","an ancient dragon stirring from a century's sleep @4","a titan-beast whose footsteps break villages @4","an enormous, enormously grumpy owl @12 #C"],
+  motives:["defend a clutch of eggs no one knows about","hunt: it was driven from its old territory","feed a hunger a curse put in it","reclaim a hoard someone stole","answer a call only it can hear"],
+  whyNow:["its young hatch within the week","winter is coming and it is starving","a reckless hunting party wounded it, and now it hunts back","the moon is waxing toward full","quarrymen blasted open its old lair"],
+  weak:["an old wound on its flank that never healed","a particular bait it can't resist (the old hunter knows which)","fire drives it into a reckless rage","its lair has a second exit that it fears","it tires fast in deep water or thin air"],
+  hooks:["Livestock first, then a shepherd. {patron} has posted a bounty on {villain}, and the last hunting party hasn't come back.","A tooth the size of a forearm is nailed to {town}'s gate beside a list of the dead. {patron} wants {villain} dead before the harvest.","{patron} needs {villain} taken alive, for reasons they won't fully explain.","The caravan road past the {site} has gone silent. {patron} is losing a fortune and offers the party a cut.","The children of {town} keep drawing the same beast. {patron} says it's nothing. It isn't. #RG","A noble's prize hound has gone feral and become enormous. {patron} wants it back unharmed, and groomed. #C"],
+  clocks:["{villain} strikes {town} again in three nights.","A rival hunting party is a day ahead, and they'll take the bounty and the credit.","Every day {villain} feeds, it grows harder to kill.","The bounty, and {patron}'s patience, expire at the next market day."],
+  beats:[
+   [["The Last Sighting","a ravaged farmstead near {town}","Gouged walls, a half-eaten ox, and survivors who saw too little.","exploration:easy","The tracks are too deep: it was carrying something away."],["The Hunters' Lodge","a hunters' lodge at the edge of the {site}","Grizzled hunters who've seen it and won't go back. One will, for a price.","social:easy","An old hunter's sketch hints at its weakness."],["Blood on the Road","the road to the {site}","A wrecked wagon, its cargo scattered and still warm, and scavengers already at it.","combat:easy","It left the meat but took the harness bells. Something is luring it."]],
+   [["Tracking","the {site}","The trail crosses hard ground, running water, and false leads.","exploration:medium","Shed hide stained with something alchemical."],["Lesser Hunters","the {site}","Other predators feed on what it leaves behind, and defend their meal.","combat:medium","The scavengers fled from one direction. They fear what's there."],["The Bait Problem","a farm outside {town}","A trap needs the farmers' best livestock, and their cooperation.","social:medium","A farmer admits someone paid them to leave a gate open."]],
+   [["It Hunts Back","the party's camp","{villain} finds the hunters first: a hit-and-run in the dark. It breaks off when hurt.","boss:hard","Its blood trail leads toward the lair."],["Rival Hunters","the {site}","A rival band wants the bounty and sees the party as competition.","social:hard","The rivals' leader knows where the lair is, and lies about it."],["The Wrong Den","a cave near the {site}","The den is real, but it belongs to something else, and it's home.","combat:medium","Bones from {villainShort}'s kills litter the entrance. It was here, and moved on."]],
+   [["The Lair","{villainShort}'s lair beneath the {site}","Fight it on its ground, or lure it onto yours.","boss:deadly"],["The Killing Ground","the party's chosen ambush site","Everything prepared comes down to one charge.","boss:hard"],["Siege of {town}","{town}'s outskirts at night","It comes to the town. Hold the walls, then finish it.","boss:deadly"]],
+   [["The Trophy","{town}","Proof of the kill, and a reason to wonder why it came here at all.","social:easy"],["The Clutch","the back of the lair","Eggs, cubs, or something worse. Kill, spare, or sell?","exploration:easy"],["The Collar","the carcass","A rune-carved collar. Someone owned this beast.","exploration:easy"]]],
+  twists:["{villain} was driven here by something far worse.","{patron} raised the beast and lost control of it.","The beast is a cursed person; killing it will break someone's heart.","The bounty is a ploy to get the party out of {town}.","There are two of them.","The beast was guarding {town} from something else, and now nothing is."],
+  payoffs:["The hunters' lodge offers the party lifetime hospitality.","A hunter swears an oath of service to one of the party.","The trophy opens doors with a noble who collects them.","{town} names a festival after the party. #HC"],
+  roles:["a grizzled hunter","a frightened shepherd","the bounty clerk","a rival hunter","a beast-lore scholar","a one-armed survivor"]},
+ RSC:{name:"Rescue",w:["rescue","kidnap","kidnapping","kidnapped","hostage","captive","abduction","abducted","save"],
+  pitch:"{captive} has been taken, and the clock is already running.",
+  titles:["The {adj} {noun}","Bring Back {captiveShort}","The {noun} of {town}"],nouns:["Ransom","Cage","Promise","Road","Bargain","Key"],
+  extra(r,t,u){t.captiveShort=pname(r,u);t.captive=t.captiveShort+" "+sname(r);t.captiveRole=r.pick(["the reeve's daughter","a young priest","a visiting envoy","the town's only healer","a merchant's heir","a famous bard"]);},
+  ants:["a bandit lord demanding ransom @1","goblin raiders with a grudge @1","a hag who trades in children @12 #GR","a slaver captain with a fast ship @12","a cult that needs one particular bloodline @23","an exiled noble holding a hostage for leverage @23","a fey lord who won the captive in a bargain @23","a vampire collecting a 'family' @3 #GR","a dragon holding a royal heir @34","a demon prince who wants to be bargained with @4","a lovesick ogre with a poem he needs read @12 #C"],
+  motives:["force {patron} to pay a ruinous ransom","use the captive's blood or name in something worse","sell them to a buyer arriving soon","lure someone, maybe the party, into a trap","keep them, for reasons that are almost sympathetic"],
+  whyNow:["the buyer arrives in two days","the ransom deadline is the dawn after next","the ritual needs the next full moon","they're moving the captive across the border","the captive is ill and won't last long"],
+  weak:["the captors are divided over the plan","the captive is cleverer than anyone realizes and is already working on an escape","the hideout's builder left a back door","the captive must stay alive, and any threat to them changes the deal","one guard can be bought, if found"],
+  hooks:["{captive}, {captiveRole}, was taken from the road three nights ago. {patron} has a ransom note and no intention of paying.","{patron} begs the party to bring back {captive}, and not to ask why the watch won't.","A torn sleeve, a blood trail, and a smuggled message from {captive}: 'They move me tomorrow.'","{captive} went willingly, everyone says. {patron} says that's impossible.","{captive} was taken by mistake: the captors wanted {patron}.","{captive}, {captiveRole}, has been kidnapped by people who clearly have no idea what they've done. {patron} is mostly worried for the kidnappers. #C"],
+  clocks:["The captive is moved at dawn in two days, and then the trail goes cold.","The ransom is due at dusk tomorrow.","{captiveShort} grows weaker every day.","Each day {villainShort} sends back another token, each worse than the last. #GR"],
+  beats:[
+   [["The Abduction Site","a broken coach on the road out of {town}","Signs of a struggle, one dead guard, and the captive's dropped keepsake.","exploration:easy","The attackers knew the route in advance."],["The Ransom Drop","the {site}","The captors' messenger comes to collect, and can be followed or caught.","social:easy","The messenger is terrified of their employer, and talks."],["The Informant","a back room in {town}","Someone saw something, and wants paying first.","social:easy","The captive was taken toward the {site}."]],
+   [["The Trail","the {site}","Cross hostile ground fast enough to matter.","exploration:medium","Discarded rope and a scratched mark: the captive is leaving signs."],["Outer Guard","a watch-post before the {site}","Sentries, a signal fire, and a choice: quiet or loud.","combat:medium","Rotation orders name the inner guard's weakest hour."],["The Inside Contact","a waystation tavern","One of the captors is having second thoughts.","social:medium","The contact sketches a rough map of the hideout."]],
+   [["The Decoy","the {site}","The captive here is a decoy, and the trap snaps shut.","combat:hard","The decoy knows where the real captive was taken."],["Too Late?","an abandoned holding cell","They've already moved them. Hours ago.","exploration:medium","Fresh cart tracks, and a dropped ledger with the buyer's name."],["A Second Prisoner","the hideout's cells","Someone else needs rescuing, and slowing down risks everything.","social:hard","The second prisoner overheard where {captiveShort} is kept."]],
+   [["The Hideout","{villainShort}'s stronghold at the {site}","Get in, get them, get out, with {villainShort} in the way.","boss:hard"],["The Exchange","neutral ground at the {site}","A tense trade that everyone means to betray.","boss:hard"],["Pursuit","the road from the {site}","{villainShort} flees with the captive. Catch them before the border.","boss:deadly"]],
+   [["Homecoming","{town}","The captive returns, changed, and with something to say.","social:easy"],["The Captive's Secret","the road home","{captiveShort} reveals why they were really taken.","social:easy"],["Debts","{patron}'s home","Gratitude, and the bill. For someone.","social:easy"]]],
+  twists:["{captiveShort} wasn't kidnapped. They ran, and they don't want to go back.","{patron} arranged the kidnapping to collect on something.","The captors were protecting {captiveShort} from {patron}.","There were two captives, and the party was only told about one.","{captiveShort} is the heir to something {villainShort} badly wants.","{captiveShort} has fallen for one of the captors. #C"],
+  payoffs:["{captive} owes the party a life-debt and means it.","{patron}'s house becomes a safe haven.","A grateful family gives an heirloom of real meaning.","Word spreads: the party brings people home."],
+  roles:["the captive","the captive's sibling","a guilt-ridden guard","a captor with doubts","a ransom broker","a tracker-for-hire"]},
+ DLV:{name:"Delve",w:["delve","dungeon","ruin","ruins","tomb","crawl","explore","exploration","vault","treasure"],
+  pitch:"{ruin} is open for the first time in an age, and it is not empty.",
+  titles:["The {adj} {noun}","Into {ruin}","The {noun} of {town}"],nouns:["Vault","Door","Deep","Crown","Stair","Dark"],
+  extra(r,t,u,ctx){t.ruin=r.pick(D.ruinT).replace("{N}",pname(r,u));t.relic=tp(r,["the Crown of Embers","a ruby that beats like a heart","the Lantern of the First Dawn","a map of a country that no longer exists","the bones of a forgotten saint","a sword that will not be drawn by the cruel","a book that writes back","a bell that rings for the dead #GR","a very important spoon #C"],ctx);},
+  ants:["a necromancer squatting in the ruin @12","rival treasure-seekers with no scruples @12","the ruin's undying warden @23","a guardian that wears the faces of the dead @23 #RG","a lich's lieutenant guarding a phylactery shard @3","a bound demon who hopes to be freed @34","a death knight sworn to the ruin's last lord @34","the ruin's original lord, undead and awake @4","a goblin king who has turned the dungeon into a very bad theme park @12 #C"],
+  motives:["keep {relic} from leaving, at any cost","use {relic} to wake the ruin's master","escape the ruin that binds them","sell {relic} to the highest bidder","finish a ritual begun a thousand years ago"],
+  whyNow:["the ruin only opens during this season's alignment","the seal cracked in a recent tremor","a rival expedition went in this morning","the ruin is sinking and will soon be lost","someone is already inside"],
+  weak:["it is bound to an object in the ruin; break it and it weakens","it cannot leave the inner sanctum","the ruin's own traps can be turned against it","it still remembers its true name, and the name has power","a fresco in the ruin shows how it was beaten before"],
+  hooks:["The seal on {ruin} cracked in last week's tremor. {patron} wants {relic} out before anyone else gets in.","A dying explorer staggers into {town} clutching a map to {ruin} and a warning.","{patron} hires the party to retrieve {relic} from {ruin}. The last three crews didn't return.","{ruin} has started making noises at night. {patron} wants to know why, and wants it to stop.","A map, a key, and a debt: {patron} calls in a favor and points at {ruin}.","{ruin} is up for auction, and {patron} wants it inspected first. It is very haunted. #C"],
+  clocks:["{ruin} seals again when the moon sets in three days.","A rival expedition is a day ahead.","The lower halls are flooding; each hour drowns another level.","Something below is waking, one door at a time. #GR"],
+  beats:[
+   [["The Threshold","the entrance of {ruin}","A sealed door, a riddle, and fresh boot prints.","puzzle:easy","The prints belong to a rival party."],["Gate Guardian","the entrance of {ruin}","An ancient guardian demands a password, or blood.","combat:easy","The guardian's inscription names the builder."],["The Approach","the {site} above {ruin}","Reaching {ruin} is a hazard of its own.","exploration:easy","The camp of a failed expedition, with a journal."]],
+   [["Hall of Echoes","{ruin}'s great hall","Sound sets off the traps; silence is the key.","puzzle:medium","A mural shows {relic} and its keeper."],["The Living Archive","{ruin}'s library","A ghostly librarian trades knowledge for stories.","social:medium","The ghost knows the guardian's true name."],["Rival Camp","a collapsed chamber","Rival delvers: negotiate, outwit, or fight.","social:medium","The rivals know a shortcut, and a danger."]],
+   [["Collapse","a crumbling stair","The way back caves in. Only deeper now.","exploration:hard","The collapse was triggered on purpose."],["The False Vault","a glittering treasure room","The treasure is bait, and the doors lock.","combat:hard","The floor sounds hollow: the real vault is beneath."],["The Drowned Level","{ruin}'s flooded galleries","Swim, climb, or find another way, while something moves in the water.","exploration:hard","Drowned murals show the rite that sealed this place."]],
+   [["The Inner Sanctum","the heart of {ruin}","{relic} rests here, and so does {villainShort}.","boss:deadly"],["The Last Door","a vault door older than the kingdom","{villainShort} waits beyond, and the door won't open until it's fought.","boss:hard"],["Awakening","the tomb chamber","Disturbing {relic} wakes {villainShort}.","boss:deadly"]],
+   [["Out Alive","{ruin}'s exit","Escape as the ruin falls apart.","exploration:medium"],["The Relic's Truth","the sanctum","{relic} isn't what anyone said it was.","exploration:easy"],["What Was Sealed","the deepest chamber","Behind {villainShort} was a door. Something on the other side knocks.","exploration:easy"]]],
+  twists:["{relic} is the only thing keeping something worse sealed.","{patron} descends from the ruin's builders and wants it reopened.","The rival delvers work for {patron} too.","The ruin is alive and wants to be freed.","{villainShort} was the ruin's victim, not its master.","{relic} is a fake; the real one left years ago."],
+  payoffs:["Scholars will want the party's account, and pay for it.","A map fragment pointing deeper.","The builders' name is restored to history, and their descendants remember.","{patron} becomes a powerful backer of future expeditions."],
+  roles:["an antiquarian scholar","a rival delver","the last survivor of a failed expedition","a ghost of the ruin","a local guide","a bored treasure appraiser"]},
+ CLT:{name:"Cult Ritual",w:["cult","cults","ritual","summoning","cultists","cultist","sacrifice","occult"],
+  pitch:"{cult} is three nights from finishing what it started.",
+  titles:["The {adj} {noun}","The {noun} at {town}","The {adj} {noun} of {town}"],nouns:["Rite","Choir","Hymn","Eclipse","Altar","Verse"],
+  extra(r,t,u,ctx,doom){t.cult=(ctx.tone==="CMC"&&r.f()<.5)?r.pick(["the Extremely Secret Society","the Friends of the Very Large Frog","the Tuesday Circle"]):"the "+r.pick(D.cultAdj)+" "+r.pick(D.cultOrd);t.entity=r.f()<.5?doom.avatarFirst+", "+doom.title:r.pick(D.entities);},
+  ants:["a charismatic hedge-preacher @1","a disgraced priest seeking a new god @12","the mayor of {town}, secretly @12","a warlock bargaining for more power @23","a cult-mother who believes she is saving the world @23","a high priest wearing a borrowed angel's face @34","an undying prophet three centuries old @34","an avatar of {entity}, half-arrived @4","a very sincere hobbyist who did not expect it to work @1 #C"],
+  motives:["bring {entity} into the world","trade {town}'s souls for their own immortality","punish a world that wronged them","save someone they love, whatever the price","prove they were right all along"],
+  whyNow:["the stars align in three nights","the last sacrifice has been chosen","their patron demands it now or never","the old wards are failing on schedule","an eclipse is coming"],
+  weak:["the ritual has a single focus that can be destroyed","one cultist is a plant from the temple","the leader's faith is cracking","consecrated ground breaks the circle","the rite needs the leader alive at the end"],
+  hooks:["People from {town} go missing on full-moon nights. {patron} found a sigil carved under a missing woman's bed.","{patron}'s spouse has been attending secret meetings and coming home with ash on their hands.","A runaway cultist begs the party for protection: 'They're going to open it.'","The temple's relics have been stolen. {patron} fears what they're needed for.","All of {town} dreams the same dream this week: a door, a voice, a name. #RG","{cult} has tried to summon something for twenty years without success. Tonight their luck changes. {patron} wants it stopped. #C"],
+  clocks:["The ritual completes at moonrise in three nights.","Each night another person is taken for the rite.","The wards over the {site} fail one by one.","{villainShort}'s congregation doubles every day."],
+  beats:[
+   [["The Sigil","a missing person's home in {town}","A sigil, ash, and a page from a hymnal nobody recognizes.","exploration:easy","The hymnal's printer works in {town}."],["The Revival","a revival meeting in {town}","Warm smiles, free bread, and a sermon with something underneath it.","social:easy","New recruits are sent out to the {site}."],["The Runaway","{town}'s back alleys","A cultist on the run, chased by former brothers.","combat:easy","The runaway carries the cult's signs and passwords."]],
+   [["Infiltration","a gathering of {cult} at the {site}","Pass as faithful long enough to learn the plan.","social:medium","The ritual site, and the hour."],["Respectable Houses","{town}'s finest homes","The cult hides among important people.","social:medium","A list of members, and some of them are allies."],["The Defiled Shrine","the {site}","Defilers at work on a half-prepared rite.","combat:medium","The rite's components, with one still missing."]],
+   [["Exposed","{town}","{cult} turns {town} against the party.","social:hard","Someone close to {patron} tipped off the cult."],["The Sacrifice","a cellar shrine","A sacrifice is underway. Save them now, or chase the leader.","combat:hard","The would-be sacrifice knows the rite's weak point."],["Visions","wherever the party sleeps","{entity} touches their minds. Something is shown, and something sees them.","puzzle:hard","The vision reveals the ritual's focus."]],
+   [["The Rite","the ritual circle at the {site}","Break the circle and stop {villainShort} before the final verse.","boss:deadly"],["The Congregation","the {site}, packed with the faithful","A hundred faithful, most of them innocent, all of them in the way.","boss:hard"],["The Half-Opened Door","the {site}","It's begun. Close it, and stop {villainShort}.","boss:deadly"]],
+   [["Ashes","the {site}","The faithful scatter. Some need help; some want revenge.","social:easy"],["The Hymnal","{villainShort}'s quarters","Sermons, letters, and the name of another congregation.","exploration:easy"],["Echoes","{town}","{entity} noticed. Something small and wrong lingers.","exploration:easy"]]],
+  twists:["{patron} is a lapsed member of {cult}.","{villainShort} is trying to stop something worse, badly.","The ritual is a distraction; the real rite is somewhere else.","{entity} isn't real, but something answers anyway.","The cult is right about the danger and wrong about the cure.","After twenty years they finally summoned something. It is a small, polite devil who wants to go home. #C"],
+  payoffs:["The temple names the party defenders of the faith.","Rescued cultists become a network of debt-bound informants.","{town} is free, and remembers who freed it.","{patron}'s family secret stays buried, if the party chooses."],
+  roles:["a wavering cultist","a temple inquisitor","an innocent recruit","the cult's scribe","a skeptical magistrate","a recruit's worried mother"]}
+};
+const DOOMS = [
+ {id:"DK",title:"the Drowned King",biomes:["SWP","CST"],aff:["DLV","RSC","INV"],finale:"DLV",forms:["a drowned lord in rotting regalia","a drowned king and his tide-court","a sea-god's drowned regent","a drowned god, fully awake"],motive:"reclaim the land the sea once ruled",
+  portents:["Tides run wrong: high water at noon, fish swimming inland.","The drowned walk out of the water, all facing the same way.","Bells ring beneath the sea at night, and sailors hear their own names.","A crown surfaces in a fisher's net. Everyone who touches it dreams of a throne under the waves."],
+  lair:"the Sunken Court, a palace beneath the tide",finaleHook:"The sea draws back a mile, revealing the Sunken Court. {avatar} waits on a throne of coral, and the water is coming back.",
+  epi:{S:"The tides return to their proper hours. The crown sinks into the deep, where it belongs.",M:"The Court sinks again, but the coast never quite trusts the water after this.",F:"The waters rise and do not fall. {avatar} rules the drowned shore, and the songs say the heroes are still down there."}},
+ {id:"EW",title:"the Ember Wyrm",biomes:["MTN","DES","CAV"],aff:["HNT","DLV","RSC"],finale:"HNT",forms:["a fire drake gorged on mountain-fire","a young fire wyrm with a cult of kobolds","a great fire wyrm wreathed in magma","an ancient fire wyrm whose breath is weather"],motive:"burn the lowlands clean and nest in the ashes",
+  portents:["Hot springs boil over; snow won't settle on the peaks.","Whole herds vanish, and shed scales the size of shields turn up.","Flame-marks are painted on every shrine overnight.","The mountain smokes, and the sky glows red at midnight."],
+  lair:"the Caldera, a nest in the mountain's burning heart",finaleHook:"The mountain splits at dawn. {avatar} rises from the caldera to claim everything it can see.",
+  epi:{S:"{avatar} falls into the caldera, and the mountain cools within a season. Its scales roof a hundred houses.",M:"{avatar} is driven back into the deep fire. The mountain sleeps, uneasily, and smokes on bad days.",F:"The lowlands burn. {avatar} nests in the ashes, and a new age begins under its shadow."}},
+ {id:"HC",title:"Conductor of the Hollow Choir",biomes:["CTY","FOR","SWP"],aff:["CLT","INV","RSC"],finale:"CLT",forms:["a choirmaster singing with an outsider's voice","a conductor and a choir of the possessed","a herald of the Voice, half made of song","the Voice Beyond, given a body"],motive:"sing open the door for the Voice Beyond",
+  portents:["People hum a tune none of them ever learned.","Bells across the region crack on the same night.","Sleepers sing in unison, and some never wake.","One note hangs in the air for a whole day, and every animal flees it."],
+  lair:"the Hollow Cathedral, where the last verse will be sung",finaleHook:"Every bell in the land rings at once. In the Hollow Cathedral, {avatar} raises the baton for the final verse.",
+  epi:{S:"The last verse is never sung. For a year, every bell rings a little sweeter.",M:"The door closes, but the tune survives. Children still hum it, and no one can say where they learned it.",F:"The verse ends. The Voice is here, and everyone, everywhere, is singing."}},
+ {id:"LW",title:"the Winter Queen",biomes:["TUN","MTN","FOR"],aff:["HNT","RSC","DLV"],finale:"DLV",forms:["a frost witch with a crown of icicles","winter's chosen, wielding the cold itself","a queen ruling from a palace of ice","Winter herself, wearing a queen's face"],motive:"freeze the world into perfect, silent order",
+  portents:["Frost in high summer; flowers freeze mid-bloom.","Wolves gather in packs of hundreds and do not hunt.","Rivers freeze from the bottom up.","The sun rises a little paler and a little later each day."],
+  lair:"the Rime Palace at the heart of an endless storm",finaleHook:"The last summer day freezes solid at noon. {avatar} holds court in the Rime Palace, and the storm will not end on its own.",
+  epi:{S:"The storm breaks. Spring comes late, wild and loud, and it has never been so welcome.",M:"Winter retreats, but the far north stays frozen, and {avatar}'s palace still glitters there.",F:"The cold settles in for good. {avatar} reigns over a silent, perfect, frozen world."}},
+ {id:"RH",title:"Lord of the Red Harvest",biomes:["FOR","SWP","MTN"],aff:["RSC","INV","HNT"],finale:"RSC",forms:["a fey knight come to collect a debt","a fey lord with a court of thorns","the Harvest Prince of the fey court","the Lord of the Red Harvest in his full glory"],motive:"collect the mortal tithe an old treaty promised",
+  portents:["Crops ripen overnight, too red and too sweet.","Children vanish and leave behind changelings who smile too much.","Fairy rings appear in every field, and the music never stops.","The moon turns the color of wine and stays full."],
+  lair:"the Thorn Court beyond the fairy rings, where the stolen are kept",finaleHook:"The wine-dark moon rises. {avatar} opens the Thorn Court, and everyone stolen will be paid as tithe by dawn.",
+  epi:{S:"The treaty is torn up and the stolen come home, blinking, years younger than they should be.",M:"Most of the stolen come home. Some chose to stay, and on harvest nights you can hear them singing.",F:"The tithe is paid. {avatar} holds the land's children for a hundred years, and the crops have never been better."}},
+ {id:"SE",title:"the Sand Emperor",biomes:["DES","CAV","CST"],aff:["DLV","CLT","INV"],finale:"DLV",forms:["a mummified governor and his bound servants","a mummy lord of the old empire","a god-emperor's undying vizier","the God-Emperor, risen whole"],motive:"restore the empire of the dead",
+  portents:["Old imperial roads surface from beneath the dunes overnight.","The dead in every graveyard turn to face the desert.","Ghost-legions march on moonlit nights, perfectly in step.","A colossus statue opens its eyes."],
+  lair:"the Necropolis-Palace, rising from the sand",finaleHook:"The dunes part and the Necropolis-Palace rises. {avatar} takes the throne, and the dead march.",
+  epi:{S:"The palace sinks back beneath the sand, and the roads are buried again. The dead lie down.",M:"The empire falls a second time, but its roads stay above the sand, and caravans use them uneasily.",F:"The dead empire rules again. {avatar} counts the living as a resource."}},
+ {id:"GD",title:"the Gnawing Dark",biomes:["CAV","CTY","MTN"],aff:["HNT","INV","DLV"],finale:"HNT",forms:["a hungry thing from the deep tunnels","a gnawing horror and its swarm of thralls","a maw the size of a cathedral","the Hunger Below itself"],motive:"eat its way up into the light",
+  portents:["Wells go dry, and then they start whispering.","Sinkholes swallow houses whole, always at night.","Rats flee in rivers.","Every lantern in the district gutters at once, and something exhales."],
+  lair:"the Maw, a pit beneath the oldest district",finaleHook:"The oldest district collapses into the Maw. {avatar} breathes out, and every light goes dark.",
+  epi:{S:"The Maw is sealed with stone and prayer. The wells fill with clean water again.",M:"{avatar} is driven deep, but the pit can't be filled. The city builds a wall around it and doesn't talk about it.",F:"The dark rises. {avatar} feeds, and the surface learns to live by candlelight."}},
+ {id:"UN",title:"Speaker of the Unwritten Name",biomes:["CTY","CST","TUN","DES"],aff:["INV","CLT","DLV"],finale:"CLT",forms:["a scholar who read a name that should not be read","a master of the Erasers and their cult","a being made of everything forgotten","the Unwritten Name, spoken aloud"],motive:"unwrite the world and author it anew",
+  portents:["People forget their neighbors' names.","Books turn up blank, and maps show roads that aren't there.","A whole town vanishes from memory, but not from the map.","The party's own names start slipping from other people's lips."],
+  lair:"the Library of Ash, where the Name is being written",finaleHook:"No one remembers the party's names but the party. In the Library of Ash, {avatar} writes the last page.",
+  epi:{S:"The Name is burned unread. Everyone remembers everything, including a few things they'd rather not.",M:"The world is saved, mostly. A few places stay forgotten, and the maps will never agree again.",F:"The last page is written. The world is new, and no one remembers that it was ever different."}}
+];
+
+/* ============================== ENGINE ============================== */
+function cyrb128(s){let a=1779033703,b=3144134277,c=1013904242,d=2773480762;for(let i=0,k;i<s.length;i++){k=s.charCodeAt(i);a=b^Math.imul(a^k,597399067);b=c^Math.imul(b^k,2869860233);c=d^Math.imul(c^k,951274213);d=a^Math.imul(d^k,2716044179);}a=Math.imul(c^(a>>>18),597399067);b=Math.imul(d^(b>>>22),2869860233);c=Math.imul(a^(c>>>17),951274213);d=Math.imul(b^(d>>>19),2716044179);a^=(b^c^d);b^=a;c^=a;d^=a;return[a>>>0,b>>>0,c>>>0,d>>>0];}
+function sfc32(a,b,c,d){return function(){a|=0;b|=0;c|=0;d|=0;const t=(a+b|0)+d|0;d=d+1|0;a=b^b>>>9;b=c+(c<<3)|0;c=(c<<21|c>>>11);c=c+t|0;return(t>>>0)/4294967296;};}
+function R(seed){const f=sfc32(...cyrb128(seed));for(let i=0;i<15;i++)f();const o={f,
+  pick:a=>a[Math.floor(f()*a.length)],
+  wpick(a,wf){const ws=a.map(wf),tot=ws.reduce((x,y)=>x+y,0);if(tot<=0)return o.pick(a);let r=f()*tot;for(let i=0;i<a.length;i++){r-=ws[i];if(r<0)return a[i];}return a[a.length-1];},
+  shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}};return o;}
+const TG=new Map();
+function tg(s){let x=TG.get(s);if(x)return x;let tones=null,tiers=null;const t=s.replace(/\s*#([HGCR]+)/,(m,a)=>{tones=a;return"";}).replace(/\s*@([1-4]+)/,(m,a)=>{tiers=a;return"";}).trim();x={t,tones,tiers};TG.set(s,x);return x;}
+// tagged pick: honors tone/tier tags, favors entries written for this tone, avoids repeats in `ex`
+function tp(r,arr,ctx,ex){const T=TONE[ctx.tone].k;const okT=s=>{const x=tg(s);return(!x.tones||x.tones.includes(T))&&(!x.tiers||x.tiers.includes(String(ctx.tier)));};
+  let c=arr.filter(s=>okT(s)&&!(ex&&ex.has(tg(s).t)));if(!c.length)c=arr.filter(okT);if(!c.length)c=arr;
+  const t=tg(r.wpick(c,s=>tg(s).tones?3:1)).t;if(ex)ex.add(t);return t;}
+function pname(r,used){for(let i=0;i<30;i++){const n=r.pick(D.first);if(!used.has(n)){used.add(n);return n;}}return r.pick(D.first);}
+function sname(r){return r.pick(D.surA)+r.pick(D.surB);}
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+function fill(s,t){let o=s;for(let i=0;i<3&&/\{\w+\}/.test(o);i++)o=o.replace(/\{(\w+)\}/g,(m,k)=>t[k]!==undefined?t[k]:m);return o;}
+const tierOf=l=>l<=4?1:l<=10?2:l<=16?3:4;
+
+function pickDoom(key,biome){const r=R(key+"|doom");const c=DOOMS.filter(d=>d.biomes.includes(biome));const d=r.pick(c.length?c:DOOMS);const first=r.pick(D.first);return Object.assign({},d,{avatarFirst:first,avatarName:first+", "+d.title});}
+
+function encounter(r,spec,B,tier,party,villain){
+  const[k,d]=spec.split(":");const di=DIFF.indexOf(d);const[m,l]=B.c[tier-1].split("|");
+  const mins=m.split(","),leads=l.split(","),n=Math.max(2,Math.round(party*MULT[di]));
+  if(k==="combat")return{k:"Combat",body:r.pick(leads)+" + "+n+" "+r.pick(mins),d};
+  if(k==="boss")return{k:"Boss",body:villain.name+" ("+villain.type+") + "+Math.max(2,Math.round(n/2))+" "+r.pick(mins),d};
+  if(k==="exploration")return{k:"Exploration",body:r.pick(B.haz),d};
+  if(k==="social")return{k:"Social",body:"",d};
+  return{k:"Puzzle",body:"",d};}
+
+function genSession(root,doom,st,n,prefix){
+  const r=R(root.key+"|"+prefix);
+  const camp=!root.standalone, finale=camp&&n===MAXS;
+  let arch=root.arch,biome=root.biome;
+  if(n>1){const last=st.history[st.history.length-1];
+    if(finale){arch=doom.finale;biome=doom.biomes[0];}
+    else{arch=r.wpick(Object.keys(ARCH),a=>{if(a===last.arch)return 0;let w=1;if(doom.aff.includes(a))w+=2;if(last.out==="S"&&(a==="INV"||a==="DLV"))w++;if(last.out==="F"&&(a==="RSC"||a==="HNT"))w++;return w;});
+      biome=r.f()<.5?last.biome:r.pick(doom.biomes);}}
+  const level=root.noLevel?root.level:Math.min(20,root.level+n-1),tier=tierOf(level);
+  const ctx={tone:root.tone,tier},A=ARCH[arch],B=BIOME[biome],T=TONE[root.tone].k;
+  const used=new Set(),ex=new Set(),tok={};
+  tok.town=r.pick(B.pre)+r.pick(D.townSuf);
+  if(st.lost.includes(tok.town))tok.town=r.pick(B.pre)+r.pick(D.townSuf);
+  tok.site=r.pick(B.sites);tok.token=r.pick(D.tokens);
+  A.extra(r,tok,used,ctx,doom);
+  // patron (a surviving ally may return)
+  let patron;const allies=st.allies.filter(a=>a.alive);
+  if(n>1&&allies.length&&r.f()<.5){const a=allies[allies.length-1];patron={name:a.name,role:a.role,returning:true};used.add(a.name.split(" ")[0]);}
+  else patron={name:pname(r,used)+" "+sname(r),role:r.pick(D.patrons[tier-1])};
+  patron.offer=r.pick(D.offers[tier-1]);patron.hides=tp(r,D.hides,ctx);
+  tok.patron=patron.name;
+  // antagonist
+  let cond=null,villain;
+  if(finale){const P=st.pressure;
+    cond=P<=2?{lab:"Caught early",txt:doom.avatarFirst+" is not yet whole. Strike now and it can be unmade.",d:"hard"}:P<=5?{lab:"At the threshold",txt:doom.avatarFirst+" is one step from arriving and will fight with everything it has.",d:"deadly"}:{lab:"Ascendant",txt:doom.avatarFirst+" has arrived. The party fights to contain it, not to prevent it.",d:"deadly"};
+    villain={name:doom.avatarName,short:doom.avatarFirst,type:doom.forms[tier-1],motive:doom.motive,whyNow:cond.lab.toLowerCase()+": the doom pressure stands at "+P,weakness:tp(r,A.weak,ctx)};}
+  else{const type=tp(r,A.ants,ctx);let name,short;
+    if(arch==="HNT"){name=tp(r,D.beastNames,ctx);short=name;}
+    else{short=pname(r,used);name=r.f()<.6?short+" "+tp(r,D.epithets,ctx):short+" "+sname(r);}
+    villain={name,short,type,motive:tp(r,A.motives,ctx),whyNow:tp(r,A.whyNow,ctx),weakness:tp(r,A.weak,ctx)};}
+  villain.type=fill(villain.type,tok);villain.motive=fill(villain.motive,tok);
+  tok.villain=villain.name;tok.villainShort=villain.short;
+  // NPCs
+  const roles=arch==="RSC"?["the captive"].concat(r.shuffle(A.roles.filter(x=>x!=="the captive")).slice(0,3)):r.shuffle(A.roles).slice(0,4);
+  const npcs=roles.map(role=>({name:pname(r,used)+(r.f()<.5?" "+sname(r):""),role,want:tp(r,D.wants,ctx,ex),quirk:tp(r,D.quirks,ctx,ex),secret:tp(r,D.secrets,ctx,ex)}));
+  if(arch==="RSC"){npcs[0].name=tok.captive;npcs[0].role=tok.captiveRole+" (the captive)";}
+  tok.npc1=npcs[0].name;tok.npc2=npcs[1].name;tok.npc3=npcs[2].name;
+  // structure
+  const hook=finale?doom.finaleHook.replace("{avatar}",doom.avatarFirst):tp(r,A.hooks,ctx);
+  const clock=finale?cond.txt:tp(r,A.clocks,ctx);
+  const unresolved=st.villains.map((v,i)=>[v,i]).filter(([v])=>v.status==="escaped"||v.status==="ascendant");
+  const ret=unresolved.length?unresolved[unresolved.length-1]:null;
+  let leakUsed=!st.leak;const senses=r.shuffle(B.sense);
+  const beats=A.beats.map((slot,i)=>{const o=r.pick(slot);const b={fn:FN[i],t:o[0],l:o[1],d:o[2],c:o[4]||"",sense:senses[i]};
+    let spec=o[3];if(finale&&i===3){spec="boss:"+cond.d;b.l=doom.lair;}
+    b.enc=encounter(r,spec,B,tier,root.party,villain);
+    if(i===2&&ret){const[v]=ret;const nm=Math.max(2,Math.round(root.party*MULT[2]));const[m]=B.c[tier-1].split("|");
+      b.enc={k:"Showdown",body:v.name+" ("+v.type+", returning) + "+nm+" "+r.pick(m.split(",")),d:v.status==="ascendant"?"deadly":"hard"};
+      b.d+=" "+v.name+" returns, "+(v.status==="ascendant"?"stronger for their victory.":"nursing a grudge.");}
+    if(!leakUsed&&(b.enc.k==="Combat"||b.enc.k==="Boss")){const di=Math.min(3,DIFF.indexOf(b.enc.d)+1);b.enc.d=DIFF[di];b.enc.note="they expect you";leakUsed=true;}
+    return b;});
+  const twist=tp(r,A.twists,ctx),payoff=tp(r,A.payoffs,ctx);
+  const treasure=D.coin[tier-1]+"; a "+r.pick(D.mat)+" "+r.pick(D.obj)+" "+tp(r,D.prop,ctx);
+  let costs=[];
+  if(camp&&!finale)costs=r.shuffle(D.costs).slice(0,3).map(([id,t])=>({id,text:t}));
+  const adj=r.pick(ADJ[T]);tok.adj=adj;tok.noun=r.pick(A.nouns);
+  const title=finale?"Finale: "+cap(doom.title):cap(fill(r.pick(A.titles),tok));
+  const tip=r.pick(TIPS[T]);
+  // fill every template now that all tokens exist
+  const F=s=>cap(fill(s,tok));
+  beats.forEach(b=>{b.t=fill(b.t,tok);b.l=fill(b.l,tok);b.d=F(b.d);b.c=F(b.c);});
+  costs.forEach(c=>c.text=F(c.text));
+  return{n,arch,biome,level,tier,title,pitch:F(finale?"The finale: "+doom.avatarName+", "+cond.lab.toLowerCase()+".":A.pitch),
+    town:tok.town,tok,hook:F(hook),clock:F(clock),patron,villain,npcs,beats,twist:F(twist),payoff:F(payoff),treasure,costs,tip,
+    finale,cond,retIdx:ret?ret[1]:null,portent:camp&&n<MAXS?doom.portents[n-1]:null,prevState:JSON.parse(JSON.stringify(st))};}
+
+function applyOutcome(st,s,out){
+  const h={n:s.n,title:s.title,arch:s.arch,biome:s.biome,out:out[0],cost:null,villain:s.villain.name};
+  st.leak=false;
+  if(s.retIdx!==null&&out==="S")st.villains[s.retIdx].status="defeated";
+  const v={name:s.villain.name,type:s.villain.type,status:out==="S"?"defeated":out==="F"?"ascendant":"beaten"};
+  const pAlly=s.patron.returning?st.allies.find(a=>a.name===s.patron.name):{name:s.patron.name,role:s.patron.role,alive:true};
+  if(!s.patron.returning&&out!=="F")st.allies.push(pAlly);
+  if(out==="F")st.pressure+=2;
+  const c=out[0]==="M"?s.costs[+out[1]-1]:null;if(out[0]==="M")st.pressure+=1;
+  if(c){h.cost=c.text;
+    if(c.id==="esc")v.status="escaped";
+    if(c.id==="ally"&&pAlly){pAlly.alive=false;st.fallen.push(s.patron.name);}
+    if(c.id==="npc")st.fallen.push(s.tok.npc2);
+    if(c.id==="place")st.lost.push(s.town);
+    if(c.id==="leak")st.leak=true;
+    if(c.id==="doom")st.pressure+=1;
+    if(c.id==="rep")st.lost.push(s.town+" (unwelcome)");}
+  st.villains.push(v);st.history.push(h);}
+
+/* ---------- codes ---------- */
+const CODE_RE=/^WS(\d+)-L(\d{1,2})P(\d{1,2})([A-Z]*)-([A-Z]{3})-([A-Z]{3})-([A-Z]{3})-([0-9A-Z]{4})((?:\.(?:S|F|M[1-3]))*)$/;
+const B32="0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+function variant(){const a=new Uint32Array(4);crypto.getRandomValues(a);return Array.from(a,x=>B32[x%32]).join("");}
+function rootCode(o){return"WS"+VER+"-L"+o.level+"P"+o.party+(o.noLevel?"X":"")+(o.standalone?"S":"")+"-"+o.biome+"-"+o.tone+"-"+o.arch+"-"+o.variant;}
+function parseCode(s){const m=CODE_RE.exec(String(s).trim().toUpperCase());if(!m)return null;
+  const[,v,L,P,fl,b,t,a,vr,path]=m;if(+v!==VER||!BIOME[b]||!TONE[t]||!ARCH[a])return null;
+  const o={level:Math.min(20,Math.max(1,+L)),party:Math.min(8,Math.max(1,+P)),noLevel:fl.includes("X"),standalone:fl.includes("S"),biome:b,tone:t,arch:a,variant:vr};
+  o.key=["WS"+VER,"L"+o.level,"P"+o.party,b,t,a,vr].join("|");o.code=rootCode(o);
+  o.path=o.standalone?[]:path.split(".").filter(Boolean).slice(0,MAXS);return o;}
+
+function buildCampaign(root){
+  const doom=pickDoom(root.key,root.biome);
+  const st={pressure:0,villains:[],allies:[],fallen:[],lost:[],leak:false,history:[]};
+  const sessions=[];let prefix="";
+  const path=root.path;
+  for(let i=0;i<=path.length&&i<MAXS;i++){const s=genSession(root,doom,st,i+1,prefix);sessions.push(s);
+    if(i<path.length){applyOutcome(st,s,path[i]);prefix+="."+path[i];}}
+  const done=path.length>=MAXS;
+  if(done&&!/^(S|F|M[1-3])$/.test(path[MAXS-1]))return buildCampaign(Object.assign({},root,{path:path.slice(0,MAXS-1)}));
+  return{root,doom,sessions,cur:sessions[sessions.length-1],st,done,path};}
+
+/* ---------- parser ---------- */
+function findWord(text,words){let best=null;for(const w of words){const m=new RegExp("(^|[^a-z])"+w.replace(/[-]/g,"\\-")+"($|[^a-z])").exec(text);if(m&&(best===null||m.index<best))best=m.index;}return best;}
+function earliest(text,table){let k=null,pos=Infinity;for(const id in table){const p=findWord(text,table[id].w);if(p!==null&&p<pos){pos=p;k=id;}}return k;}
+function parseQuery(q){const t=" "+q.toLowerCase().replace(/[^a-z0-9' -]+/g," ")+" ";const o={};
+  let m=/(?:^|[^a-z])(?:level|lvl|lv|l)\s*(\d{1,2})(?!\d)/.exec(t)||/(\d{1,2})(?:st|nd|rd|th)?[\s-]*(?:level|lvl)/.exec(t);if(m)o.level=Math.min(20,Math.max(1,+m[1]));
+  m=/(\d{1,2})\s*(?:players?|pcs?|characters?|heroes|adventurers|people|person)\b/.exec(t)||/party of\s*(\d{1,2})/.exec(t);if(m)o.party=Math.min(8,Math.max(1,+m[1]));
+  o.biome=earliest(t,BIOME);o.tone=earliest(t,TONE);o.arch=earliest(t,ARCH);
+  if(/no[\s-]*sequels?|standalone|stand-alone|one[\s-]?shot only|no campaign/.test(t))o.standalone=true;
+  if(/no[\s-]*level(?:ing|[\s-]*ups?)?|fixed level|same level/.test(t))o.noLevel=true;
+  return o;}
+function resolve(p,rand){const ri=a=>a[Math.floor(Math.random()*a.length)];
+  return{level:p.level||1+Math.floor(Math.random()*10),party:p.party||4,biome:p.biome||ri(Object.keys(BIOME)),tone:p.tone||ri(Object.keys(TONE)),arch:p.arch||ri(Object.keys(ARCH)),noLevel:!!p.noLevel,standalone:!!p.standalone,variant:variant()};}
+
+/* ============================== UI ============================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const OUT={S:"Success",F:"Failure",M:"Mixed"};
+const EXAMPLES=["level 3, 4 players, grim swamp mystery","lvl 12 heroic mountain hunt","party of 5, level 7, horror delve","comedic city rescue, no sequel","level 1 cult ritual in the tundra","5th level coastal investigation, no level up"];
+let current=null;
+
+function chipsFor(p){const c=[];if(p.level)c.push(["Level",p.level]);if(p.party)c.push(["Players",p.party]);if(p.biome)c.push(["",BIOME[p.biome].name]);if(p.tone)c.push(["",TONE[p.tone].name]);if(p.arch)c.push(["",ARCH[p.arch].name]);if(p.standalone)c.push(["","Standalone"]);if(p.noLevel)c.push(["","No level up"]);
+  return c.map(([a,b])=>'<span class="chip">'+(a?a+" ":"")+"<b>"+esc(b)+"</b></span>").join("");}
+function liveChips(){const v=$("#qi").value.trim();if(!v){$("#chips").innerHTML="";return;}
+  const code=parseCode(extractCode(v));if(code){$("#chips").innerHTML='<span class="chip">WinShot code: <b>'+(code.standalone?"one-shot":"session "+Math.min(MAXS,code.path.length+1))+"</b></span>";return;}
+  $("#chips").innerHTML=chipsFor(parseQuery(v))||'<span class="chip">Anything you leave out is rolled for you</span>';}
+function extractCode(v){const m=/[?&]c=([^&#\s]+)/.exec(v);return m?decodeURIComponent(m[1]):v;}
+
+function go(code,push=true){const u=new URL(location.href);u.search="?c="+code;u.hash="";if(push)history.pushState(null,"",u);else history.replaceState(null,"",u);route();}
+function route(){const c=new URLSearchParams(location.search).get("c");const root=c&&parseCode(c);
+  if(!root){document.body.className="home";$("#out").innerHTML="";current=null;renderRecent();document.title="WinShot";return;}
+  current=buildCampaign(root);document.body.className="res";render(current);save(current);window.scrollTo(0,0);}
+function fullCode(C,path){return C.root.code+(path&&path.length?"."+path.join("."):"");}
+
+function encHTML(e){return'<span class="enc">'+e.k+(e.body?": "+esc(e.body):"")+' · <span class="d-'+e.d+'">'+e.d+"</span>"+(e.note?" ("+e.note+")":"")+"</span>";}
+function render(C){const s=C.cur,r=C.root,camp=!r.standalone,code=fullCode(C,C.path);
+  document.title=s.title+" · WinShot";
+  if(document.activeElement!==$("#qi"))$("#qi").value=code;
+  $("#chips").innerHTML="";
+  let h="";
+  if(camp){h+='<nav id="crumbs">';for(let i=0;i<MAXS;i++){const ss=C.sessions[i];
+      if(!ss){h+="<span>"+(i+1)+(i===MAXS-1?" · Finale":" · ?")+"</span>";continue;}
+      const o=C.path[i];const mark=o?" "+({S:"✓",F:"✗",M:"~"}[o[0]]):"";
+      h+=(ss===s?'<span class="cur">':'<a href="?c='+encodeURIComponent(fullCode(C,C.path.slice(0,i)))+'" data-nav>')+(i+1)+" · "+esc(ss.title)+mark+(ss===s?"</span>":"</a>");}
+    h+="</nav>";}
+  h+='<article class="sheet"><h1>'+esc(s.title)+'</h1><p class="pitch">'+esc(s.pitch)+"</p>";
+  h+='<div class="meta">Level '+s.level+" · "+r.party+" players · "+BIOME[s.biome].name+" · "+TONE[r.tone].name+" · "+ARCH[s.arch].name+(camp?" · Session "+s.n+" of "+MAXS:" · One-shot")+"</div>";
+  h+='<div class="code"><code>'+esc(code)+'</code><button class="lnk" data-act="link">Copy link</button></div>';
+  if(camp){const P=s.prevState.pressure;
+    h+='<div class="doom"><p><b>The Doom: '+esc(C.doom.avatarName)+"</b> ("+esc(C.doom.forms[Math.min(3,tierOf(Math.min(20,r.noLevel?r.level:r.level+MAXS-1))-1)])+"), who seeks to "+esc(C.doom.motive)+".</p>";
+    if(s.portent)h+="<p><b>Foreshadow, portent "+s.n+" of 4:</b> "+esc(s.portent)+"</p>";
+    h+='<p>Doom pressure: <span class="meter">'+"●".repeat(Math.min(8,P))+"○".repeat(Math.max(0,8-P))+"</span>"+(s.finale?" · <b>"+esc(s.cond.lab)+"</b>":"")+"</p></div>";}
+  if(s.n>1){const ps=s.prevState;h+='<div class="prev"><h2>Previously</h2><ul>';
+    ps.history.forEach(x=>{h+="<li><b>"+x.n+". "+esc(x.title)+"</b>: "+OUT[x.out]+(x.cost?". "+esc(x.cost):x.out==="F"?". "+esc(x.villain)+" got what they wanted.":x.out==="S"?". "+esc(x.villain)+" was stopped.":"")+"</li>";});
+    const al=ps.allies.filter(a=>a.alive);if(al.length)h+="<li>Allies: "+al.map(a=>esc(a.name)+" ("+esc(a.role)+")").join(", ")+"</li>";
+    if(ps.fallen.length)h+="<li>Fallen: "+ps.fallen.map(esc).join(", ")+"</li>";
+    if(ps.lost.length)h+="<li>Lost: "+ps.lost.map(esc).join(", ")+"</li>";
+    const at=ps.villains.filter(v=>v.status==="escaped"||v.status==="ascendant");if(at.length)h+="<li>Still at large: "+at.map(v=>esc(v.name)).join(", ")+"</li>";
+    if(ps.leak)h+="<li>The enemy knows the party's faces: one fight is a step harder.</li>";
+    h+="</ul></div>";}
+  const p=s.patron,v=s.villain;
+  h+='<div class="grid"><div class="box"><h2>Hook</h2><p>'+esc(s.hook)+'</p><h2 style="margin-top:12px">Clock</h2><p>'+esc(s.clock)+"</p></div>";
+  h+='<div class="box"><h2>Antagonist</h2><p><b>'+esc(v.name)+"</b>, "+esc(v.type)+'.</p><p><span class="lbl">Wants:</span> to '+esc(v.motive)+'</p><p><span class="lbl">Why now:</span> '+esc(v.whyNow)+'</p><p><span class="lbl">Weakness:</span> '+esc(v.weakness)+"</p>";
+  h+='<h2 style="margin-top:12px">Patron</h2><p><b>'+esc(p.name)+"</b>, "+esc(p.role)+(p.returning?" (returning ally)":"")+'.</p><p><span class="lbl">Offers:</span> '+esc(p.offer)+'</p><p><span class="lbl">Hiding:</span> '+esc(p.hides)+"</p></div></div>";
+  h+='<section class="beats"><h2>Five Beats</h2>';
+  s.beats.forEach((b,i)=>{h+='<div class="beat"><div class="num">'+(i+1)+"</div><div><h3>"+esc(b.t)+"<small>"+b.fn+"</small></h3><p><i>"+esc(cap(b.l))+".</i> "+esc(b.d)+" <span class=\"lbl\">"+esc(b.sense)+"</span></p><p>"+encHTML(b.enc)+(b.c?'<span class="lbl">Clue:</span> '+esc(b.c):"")+"</p></div></div>";});
+  h+="</section>";
+  h+='<h2 style="margin-top:16px">NPCs</h2><div class="npcs">'+s.npcs.map(x=>'<div class="npc"><b>'+esc(x.name)+"</b><i>"+esc(x.role)+'</i><p><span class="lbl">Wants</span> '+esc(x.want)+'</p><p><span class="lbl">Quirk</span> '+esc(x.quirk)+'</p><p><span class="lbl">Secret</span> '+esc(x.secret)+"</p></div>").join("")+"</div>";
+  h+='<div class="grid"><div class="box"><h2>Twist</h2><p>'+esc(s.twist)+'</p></div><div class="box"><h2>Reward</h2><p>'+esc(cap(s.treasure))+".</p><p>"+esc(s.payoff)+"</p></div></div>";
+  h+='<p class="tip">Table note: '+esc(s.tip)+"</p></article>";
+  // outcome / continuation
+  if(camp&&C.done){const o=C.path[MAXS-1][0];h+='<section class="outcome"><h2>Epilogue: '+OUT[o]+'</h2><p class="epi">'+esc(C.doom.epi[o].replace("{avatar}",C.doom.avatarFirst))+'</p><p class="lbl">Campaign complete. Go back to any session above to explore the paths not taken.</p></section>';}
+  else if(camp){h+='<section class="outcome"><h2>How did it end?</h2><p class="lbl">'+(s.finale?"Choose the finale's outcome to reveal the epilogue.":"Your choice seeds session "+(s.n+1)+". Every outcome continues the story.")+'</p><div class="row"><button class="btn" data-out="S">Success</button><button class="btn" data-act="mixed">Mixed…</button><button class="btn" data-out="F">Failure</button></div>';
+    h+='<div class="costs" id="costs">'+(s.finale?'<button class="btn" data-out="M1">The doom is stopped, at a lasting price</button>':s.costs.map((c,i)=>'<button class="btn" data-out="M'+(i+1)+'">Won, but: '+esc(c.text)+"</button>").join(""))+"</div></section>";}
+  else h+='<section class="outcome"><h2>Want more?</h2><p class="lbl">This one-shot already holds a hidden doom and four more sessions. Nothing changes about the session you just played.</p><div class="row"><button class="btn pri" data-act="campaign">Continue as a campaign</button></div></section>';
+  h+='<div class="tools"><button class="btn" data-act="md">Copy as Markdown</button><button class="btn" data-act="print">Print</button><button class="btn" data-act="another">Another like this</button></div>';
+  $("#out").innerHTML=h;}
+
+function toMD(C){const s=C.cur,r=C.root,v=s.villain,p=s.patron;let m="# "+s.title+"\n*"+s.pitch+"*\n\nLevel "+s.level+" · "+r.party+" players · "+BIOME[s.biome].name+" · "+TONE[r.tone].name+" · "+ARCH[s.arch].name+(r.standalone?"":" · Session "+s.n+"/"+MAXS)+"  \nCode: `"+fullCode(C,C.path)+"`\n\n";
+  if(!r.standalone){m+="**Doom:** "+C.doom.avatarName+" seeks to "+C.doom.motive+".";if(s.portent)m+=" Foreshadow: "+s.portent;m+="\n\n";}
+  if(s.n>1)m+="**Previously:** "+s.prevState.history.map(x=>x.n+". "+x.title+" ("+OUT[x.out]+(x.cost?": "+x.cost:"")+")").join("; ")+"\n\n";
+  m+="## Hook\n"+s.hook+"\n\n**Clock:** "+s.clock+"\n\n## Antagonist\n**"+v.name+"**, "+v.type+". Wants to "+v.motive+". Why now: "+v.whyNow+". Weakness: "+v.weakness+".\n\n## Patron\n**"+p.name+"**, "+p.role+". Offers "+p.offer+". Hiding: "+p.hides+".\n\n## Beats\n";
+  s.beats.forEach((b,i)=>{m+=(i+1)+". **"+b.t+"** ("+b.fn+"): *"+cap(b.l)+".* "+b.d+" "+b.sense+"  \n   "+b.enc.k+(b.enc.body?": "+b.enc.body:"")+" · "+b.enc.d+(b.enc.note?" ("+b.enc.note+")":"")+(b.c?"  \n   Clue: "+b.c:"")+"\n";});
+  m+="\n## NPCs\n"+s.npcs.map(x=>"- **"+x.name+"**, "+x.role+". Wants "+x.want+"; "+x.quirk+"; secretly "+x.secret+".").join("\n");
+  m+="\n\n## Twist\n"+s.twist+"\n\n## Reward\n"+cap(s.treasure)+". "+s.payoff+"\n";return m;}
+
+const RK="winshot.campaigns";
+function loadRecent(){try{return JSON.parse(localStorage.getItem(RK))||[];}catch(e){return[];}}
+function save(C){try{const l=loadRecent().filter(x=>x.root!==C.root.code);l.unshift({root:C.root.code,code:fullCode(C,C.path),title:C.sessions[0].title,n:C.cur.n,one:C.root.standalone,done:C.done,t:Date.now()});localStorage.setItem(RK,JSON.stringify(l.slice(0,30)));}catch(e){}}
+function renderRecent(){const l=loadRecent().slice(0,6);$("#recent").innerHTML=l.length?"<h3>Your recent</h3>"+l.map(x=>'<a href="?c='+encodeURIComponent(x.code)+'" data-nav><span>'+esc(x.title)+"</span><small>"+(x.one?"one-shot":x.done?"campaign complete":"session "+x.n+" of "+MAXS)+"</small></a>").join(""):"";}
+
+function flash(btn,txt){const o=btn.textContent;btn.textContent=txt;setTimeout(()=>btn.textContent=o,1300);}
+function copy(t,btn){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>flash(btn,"Copied"),()=>{prompt("Copy:",t);});}
+
+$("#q").addEventListener("submit",e=>{e.preventDefault();const v=$("#qi").value.trim();const c=parseCode(extractCode(v));
+  if(c){go(fullCode({root:c},c.path));return;}
+  const o=resolve(parseQuery(v));go(rootCode(o));});
+$("#lucky").addEventListener("click",()=>go(rootCode(resolve({}))));
+$("#qi").addEventListener("input",liveChips);
+$("#help").addEventListener("click",()=>$("#vocab").classList.toggle("on"));
+$("#vocab").innerHTML="<p><b>Level & party:</b> level 5, lvl5, 5th level · 4 players, party of 4</p><p><b>Where:</b> "+Object.values(BIOME).map(b=>b.w[0]).join(", ")+"</p><p><b>Tone:</b> "+Object.values(TONE).map(b=>b.w[0]).join(", ")+"</p><p><b>Adventure:</b> mystery, monster hunt, rescue, dungeon delve, cult ritual</p><p><b>Flags:</b> no sequel · no level up</p><p>Or paste a WinShot code. Anything you leave out is rolled for you.</p>";
+document.addEventListener("click",e=>{const a=e.target.closest("[data-nav]");if(a){e.preventDefault();go(new URL(a.href).searchParams.get("c"));return;}
+  const b=e.target.closest("button");if(!b||!current)return;const C=current;
+  if(b.dataset.out){go(fullCode(C,C.path.concat(b.dataset.out)));return;}
+  switch(b.dataset.act){
+    case"mixed":$("#costs").classList.toggle("on");break;
+    case"link":copy(location.href,b);break;
+    case"md":copy(toMD(C),b);break;
+    case"print":window.print();break;
+    case"campaign":go(rootCode(Object.assign({},C.root,{standalone:false})));break;
+    case"another":go(rootCode(Object.assign({},C.root,{variant:variant()})));break;}});
+window.addEventListener("popstate",route);
+let ex=0;$("#qi").placeholder=EXAMPLES[0];setInterval(()=>{if(document.body.classList.contains("home")){ex=(ex+1)%EXAMPLES.length;$("#qi").placeholder=EXAMPLES[ex];}},3500);
+route();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
