@@ -64,9 +64,11 @@ body.res #chips{min-height:0;margin:0;order:3;width:100%;justify-content:flex-st
 body.res #btns{margin:0}
 main{max-width:980px;margin:0 auto;padding:0 18px 60px}
 body.home main{display:none}
-#crumbs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
-#crumbs a,#crumbs span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--chip);color:var(--mut);text-decoration:none}
-#crumbs .cur{background:var(--ink);color:var(--bg)}
+#crumbs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;margin:16px 0 0;padding-left:10px}
+#crumbs a,#crumbs span{font-size:13px;padding:5px 14px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--chip);color:var(--mut);text-decoration:none}
+#crumbs a:hover{color:var(--ink)}
+#crumbs .cur{position:relative;z-index:1;margin-bottom:-1px;padding-bottom:6px;background:var(--card);color:var(--ink);font-weight:600}
+#crumbs+.sheet{margin-top:0}
 .sheet{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:26px 30px;margin-top:14px}
 .sheet h1{font:700 30px/1.15 Georgia,serif;margin:0}
 .pitch{font:italic 17px Georgia,serif;margin:6px 0 4px}
