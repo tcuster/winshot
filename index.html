@@ -40,8 +40,16 @@ a{color:var(--acc)}
 #qi{width:100%;padding:13px 22px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:17px;outline:none;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 #qi:focus{box-shadow:0 1px 8px rgba(0,0,0,.14);border-color:transparent}
 #chips{min-height:30px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.chip{font-size:13px;padding:2px 10px;border-radius:3px;background:var(--chip);color:var(--mut)}
-.chip b{color:var(--ink);font-weight:600}
+.chip{--k:var(--ink);--kt:var(--bg);display:inline-flex;align-items:stretch;font-size:12px;line-height:1;border:1px solid var(--k);border-radius:3px;overflow:hidden;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.chip .k,.chip .v{display:flex;align-items:center;padding:5px 8px}
+.chip .k{background:var(--k);color:var(--kt);font-size:10.5px;font-weight:700;letter-spacing:.06em}
+.chip .v{color:var(--k);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.chip.hint{--k:var(--line);box-shadow:none;border-style:dashed}.chip.hint .v{color:var(--mut);font-weight:400;font-style:italic;letter-spacing:0;text-transform:none}
+.k-lvl{--k:#1d5fb8}.k-pc{--k:#23784a}.k-env{--k:#b85410}.k-tone{--k:#6b3fa0}.k-quest{--k:#b3261e}.k-one{--k:#8f6b12}.k-nl{--k:#5f6873}
+.k-lvl,.k-pc,.k-env,.k-tone,.k-quest,.k-one,.k-nl{--kt:#fff}
+:root[data-theme=dark] .chip:not(.hint):not(.k-ws){--kt:#17150f}
+:root[data-theme=dark] .k-lvl{--k:#6ea8f0}:root[data-theme=dark] .k-pc{--k:#5cc28a}:root[data-theme=dark] .k-env{--k:#f0954f}:root[data-theme=dark] .k-tone{--k:#b48ef0}:root[data-theme=dark] .k-quest{--k:#f07a72}:root[data-theme=dark] .k-one{--k:#e0bb55}:root[data-theme=dark] .k-nl{--k:#aeb6c0}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .chip:not(.hint):not(.k-ws){--kt:#17150f}:root:not([data-theme]) .k-lvl{--k:#6ea8f0}:root:not([data-theme]) .k-pc{--k:#5cc28a}:root:not([data-theme]) .k-env{--k:#f0954f}:root:not([data-theme]) .k-tone{--k:#b48ef0}:root:not([data-theme]) .k-quest{--k:#f07a72}:root:not([data-theme]) .k-one{--k:#e0bb55}:root:not([data-theme]) .k-nl{--k:#aeb6c0}}
 #btns{display:flex;gap:10px;margin-top:8px}
 .btn{border:1px solid var(--line);background:var(--chip);padding:8px 16px;border-radius:6px;cursor:pointer;font-size:14px}
 .btn:hover{border-color:var(--mut)}
@@ -536,11 +544,13 @@ const OUT={S:"Success",F:"Failure",M:"Mixed"};
 const EXAMPLES=["level 3, 4 players, grim swamp mystery","lvl 12 heroic mountain hunt","party of 5, level 7, horror delve","comedic city rescue, no sequel","level 1 cult ritual in the tundra","5th level coastal investigation, no level up"];
 let current=null;
 
-function chipsFor(p){const c=[];if(p.level)c.push(["Level",p.level]);if(p.party)c.push(["Players",p.party]);if(p.biome)c.push(["",BIOME[p.biome].name]);if(p.tone)c.push(["",TONE[p.tone].name]);if(p.arch)c.push(["",ARCH[p.arch].name]);if(p.standalone)c.push(["","Standalone"]);if(p.noLevel)c.push(["","No level up"]);
-  return c.map(([a,b])=>'<span class="chip">'+(a?a+" ":"")+"<b>"+esc(b)+"</b></span>").join("");}
+const NUMW="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
+const chip=(cls,k,v,title)=>'<span class="chip k-'+cls+'" title="'+esc(title)+'"><span class="k">'+k+'</span><span class="v">'+esc(v)+"</span></span>";
+function chipsFor(p){const c=[];if(p.level)c.push(chip("lvl","PL",NUMW[p.level],"Party level"));if(p.party)c.push(chip("pc","PC",NUMW[p.party],"Players"));if(p.biome)c.push(chip("env","EN",BIOME[p.biome].name,"Environment"));if(p.tone)c.push(chip("tone","TN",TONE[p.tone].name,"Tone"));if(p.arch)c.push(chip("quest","QT",ARCH[p.arch].name,"Quest type"));if(p.standalone)c.push(chip("one","1S","Standalone","One-shot, no sequels"));if(p.noLevel)c.push(chip("nl","NL","No level-up","Level stays fixed"));
+  return c.join("");}
 function liveChips(){const v=$("#qi").value.trim();if(!v){$("#chips").innerHTML="";return;}
-  const code=parseCode(extractCode(v));if(code){$("#chips").innerHTML='<span class="chip">WinShot code: <b>'+(code.standalone?"one-shot":"session "+Math.min(MAXS,code.path.length+1))+"</b></span>";return;}
-  $("#chips").innerHTML=chipsFor(parseQuery(v))||'<span class="chip">Anything you leave out is rolled for you</span>';}
+  const code=parseCode(extractCode(v));if(code){$("#chips").innerHTML=chip("ws","WS",code.standalone?"one-shot":"session "+NUMW[Math.min(MAXS,code.path.length+1)],"WinShot code");return;}
+  $("#chips").innerHTML=chipsFor(parseQuery(v))||'<span class="chip hint"><span class="v">Anything you leave out is rolled for you</span></span>';}
 function extractCode(v){const m=/[?&]c=([^&#\s]+)/.exec(v);return m?decodeURIComponent(m[1]):v;}
 
 function go(code,push=true){const u=new URL(location.href);u.search="?c="+code;u.hash="";if(push)history.pushState(null,"",u);else history.replaceState(null,"",u);route();}
