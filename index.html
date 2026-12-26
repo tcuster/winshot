@@ -72,11 +72,26 @@ body.res #chips{min-height:0;margin:0;order:3;width:100%;justify-content:flex-st
 body.res #btns{margin:0}
 main{max-width:980px;margin:0 auto;padding:0 18px 60px}
 body.home main{display:none}
-#crumbs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;margin:16px 0 0;padding-left:10px}
-#crumbs a,#crumbs span{font-size:13px;padding:5px 14px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--chip);color:var(--mut);text-decoration:none}
-#crumbs a:hover{color:var(--ink)}
-#crumbs .cur{position:relative;z-index:1;margin-bottom:-1px;padding-bottom:6px;background:var(--card);color:var(--ink);font-weight:600}
-#crumbs+.sheet{margin-top:0}
+#crumbs{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:4px;margin:16px 0 0;padding-left:10px}
+#crumbs>a,#crumbs>span{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:5px 14px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--chip);color:var(--mut);text-decoration:none}
+#crumbs>a:hover{color:var(--ink)}
+#crumbs>.cur{flex-shrink:.3;position:relative;z-index:1;margin-bottom:-1px;padding-bottom:6px;background:var(--card);color:var(--ink);font-weight:600}
+#crumbs+#pager+.sheet{margin-top:0}
+#pager{display:none}
+@media (max-width:999px){#crumbs>:not(.cur) .tt{display:none}}
+@media (max-width:599px){#crumbs{display:none}#crumbs+#pager+.sheet{margin-top:14px}
+ #pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 0}
+ .pg{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+ .pg svg{width:18px;height:18px}.pg.off{color:var(--line);background:transparent}
+ .pmid{display:flex;flex-direction:column;align-items:center;gap:2px}
+ .plbl{font-size:14px;font-weight:600}
+ .dots{display:flex}
+ .dot{display:grid;place-items:center;width:26px;height:24px}
+ .dot::before{content:"";width:10px;height:10px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--mut);background:transparent}
+ .dot.o-S::before{background:#23784a;border-color:#23784a}.dot.o-F::before{background:#b3261e;border-color:#b3261e}.dot.o-M::before{background:#b8860b;border-color:#b8860b}
+ .dot.none::before{border-color:var(--line)}
+ .dot.cur::before{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}}
+.btn.chosen{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
 .sheet{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:26px 30px;margin-top:14px}
 .sheet h1{font:700 30px/1.15 Georgia,serif;margin:0}
 .pitch{font:italic 17px Georgia,serif;margin:6px 0 4px}
@@ -123,7 +138,7 @@ body.res footer{display:none}
  .grid{grid-template-columns:1fr 1fr!important}.npcs{grid-template-columns:repeat(4,1fr)!important}
  .box p,.grid p{font-size:9.5px}h2{font-size:8.5px;margin-bottom:2px}.meta,.code{font-size:9px}.code{margin-top:4px}
  .doom{margin-top:6px;padding:4px 8px}.prev{margin-top:6px}.enc{font-size:9px}
- #top,#crumbs,.outcome,.tools,footer,.code .lnk{display:none!important}
+ #top,#crumbs,#pager,.outcome,.tools,footer,.code .lnk{display:none!important}
  main{padding:0;max-width:none}
  .sheet{border:0;padding:0;margin:0}
  .sheet h1{font-size:20px}.pitch{font-size:12px}
@@ -556,10 +571,12 @@ function liveChips(){const v=$("#qi").value.trim();if(!v){$("#chips").innerHTML=
   $("#chips").innerHTML=chipsFor(parseQuery(v))||'<span class="chip hint"><span class="v">Anything you leave out is rolled for you</span></span>';}
 function extractCode(v){const m=/[?&]c=([^&#\s]+)/.exec(v);return m?decodeURIComponent(m[1]):v;}
 
-function go(code,push=true){const u=new URL(location.href);u.search="?c="+code;u.hash="";if(push)history.pushState(null,"",u);else history.replaceState(null,"",u);route();}
+function go(code,push=true,v){const u=new URL(location.href);u.search="?c="+code+(v?"&v="+v:"");u.hash="";if(push)history.pushState(null,"",u);else history.replaceState(null,"",u);route();}
 function route(){const c=new URLSearchParams(location.search).get("c");const root=c&&parseCode(c);
   if(!root){document.body.className="home";$("#out").innerHTML="";current=null;renderRecent();document.title="WinShot";return;}
-  current=buildCampaign(root);document.body.className="res";render(current);save(current);window.scrollTo(0,0);}
+  current=buildCampaign(root);const C=current,vq=+new URLSearchParams(location.search).get("v");
+  C.latest=C.sessions.length-1;C.vi=vq>=1&&vq<=C.sessions.length?vq-1:C.latest;C.cur=C.sessions[C.vi];
+  document.body.className="res";render(current);save(current);window.scrollTo(0,0);}
 function fullCode(C,path){return C.root.code+(path&&path.length?"."+path.join("."):"");}
 
 function encHTML(e){return'<span class="enc">'+e.k+(e.body?": "+esc(e.body):"")+' · <span class="d-'+e.d+'">'+e.d+"</span>"+(e.note?" ("+e.note+")":"")+"</span>";}
@@ -568,11 +585,19 @@ function render(C){const s=C.cur,r=C.root,camp=!r.standalone,code=fullCode(C,C.p
   if(document.activeElement!==$("#qi"))$("#qi").value=code;
   $("#chips").innerHTML="";
   let h="";
-  if(camp){h+='<nav id="crumbs">';for(let i=0;i<MAXS;i++){const ss=C.sessions[i];
-      if(!ss){h+="<span>"+(i+1)+(i===MAXS-1?" · Finale":" · ?")+"</span>";continue;}
+  if(camp){const href=i=>'?c='+encodeURIComponent(code)+"&v="+(i+1);
+    h+='<nav id="crumbs" aria-label="Sessions">';for(let i=0;i<MAXS;i++){const ss=C.sessions[i];
+      if(!ss){h+="<span>"+(i+1)+'<span class="tt">'+(i===MAXS-1?" · Finale":" · ?")+"</span></span>";continue;}
       const o=C.path[i];const mark=o?" "+({S:"✓",F:"✗",M:"~"}[o[0]]):"";
-      h+=(ss===s?'<span class="cur">':'<a href="?c='+encodeURIComponent(fullCode(C,C.path.slice(0,i)))+'" data-nav>')+(i+1)+" · "+esc(ss.title)+mark+(ss===s?"</span>":"</a>");}
-    h+="</nav>";}
+      h+=(ss===s?'<span class="cur" title="'+esc(ss.title)+'">':'<a href="'+href(i)+'" title="'+esc(ss.title)+'" data-nav>')+(i+1)+'<span class="tt"> · '+esc(ss.title)+"</span>"+mark+(ss===s?"</span>":"</a>");}
+    h+="</nav>";
+    const chev=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
+    const arrow=(i,lbl,d)=>i>=0&&i<C.sessions.length?'<a class="pg" href="'+href(i)+'" aria-label="'+lbl+'" data-nav>'+chev(d)+"</a>":'<span class="pg off" aria-hidden="true">'+chev(d)+"</span>";
+    h+='<nav id="pager" aria-label="Sessions">'+arrow(C.vi-1,"Previous session","M15 5l-7 7 7 7")+'<div class="pmid"><div class="plbl">'+(C.vi===MAXS-1?"Finale · ":"")+"Session "+(C.vi+1)+" of "+MAXS+'</div><div class="dots">';
+    for(let i=0;i<MAXS;i++){const o=C.path[i],cls="dot"+(o?" o-"+o[0]:i<C.sessions.length?"":" none")+(i===C.vi?" cur":"");
+      const lbl="Session "+(i+1)+(o?": "+OUT[o[0]]:i<C.sessions.length?": not played yet":": locked");
+      h+=i<C.sessions.length&&i!==C.vi?'<a class="'+cls+'" href="'+href(i)+'" aria-label="'+lbl+'" data-nav></a>':'<span class="'+cls+'" aria-label="'+lbl+'"'+(i===C.vi?' aria-current="step"':"")+"></span>";}
+    h+='</div></div>'+arrow(C.vi+1,"Next session","M9 5l7 7-7 7")+"</nav>";}
   h+='<article class="sheet"><h1>'+esc(s.title)+'</h1><p class="pitch">'+esc(s.pitch)+"</p>";
   h+='<div class="meta">Level '+s.level+" · "+r.party+" players · "+BIOME[s.biome].name+" · "+TONE[r.tone].name+" · "+ARCH[s.arch].name+(camp?" · Session "+s.n+" of "+MAXS:" · One-shot")+"</div>";
   h+='<div class="code"><code>'+esc(code)+'</code><button class="lnk" data-act="link">Copy link</button></div>';
@@ -599,9 +624,10 @@ function render(C){const s=C.cur,r=C.root,camp=!r.standalone,code=fullCode(C,C.p
   h+='<div class="grid"><div class="box"><h2>Twist</h2><p>'+esc(s.twist)+'</p></div><div class="box"><h2>Reward</h2><p>'+esc(cap(s.treasure))+".</p><p>"+esc(s.payoff)+"</p></div></div>";
   h+='<p class="tip">Table note: '+esc(s.tip)+"</p></article>";
   // outcome / continuation
-  if(camp&&C.done){const o=C.path[MAXS-1][0];h+='<section class="outcome"><h2>Epilogue: '+OUT[o]+'</h2><p class="epi">'+esc(C.doom.epi[o].replace("{avatar}",C.doom.avatarFirst))+'</p><p class="lbl">Campaign complete. Go back to any session above to explore the paths not taken.</p></section>';}
-  else if(camp){h+='<section class="outcome"><h2>How did it end?</h2><p class="lbl">'+(s.finale?"Choose the finale's outcome to reveal the epilogue.":"Your choice seeds session "+(s.n+1)+". Every outcome continues the story.")+'</p><div class="row"><button class="btn" data-out="S">Success</button><button class="btn" data-act="mixed">Mixed…</button><button class="btn" data-out="F">Failure</button></div>';
-    h+='<div class="costs" id="costs">'+(s.finale?'<button class="btn" data-out="M1">The doom is stopped, at a lasting price</button>':s.costs.map((c,i)=>'<button class="btn" data-out="M'+(i+1)+'">Won, but: '+esc(c.text)+"</button>").join(""))+"</div></section>";}
+  const ch=C.path[C.vi],later=C.sessions.length-1-C.vi;
+  if(camp&&C.done&&C.vi===MAXS-1){const o=C.path[MAXS-1][0];h+='<section class="outcome"><h2>Epilogue: '+OUT[o]+'</h2><p class="epi">'+esc(C.doom.epi[o].replace("{avatar}",C.doom.avatarFirst))+'</p><p class="lbl">Campaign complete. Go back to any session above to explore the paths not taken.</p></section>';}
+  else if(camp){h+='<section class="outcome"><h2>How did it end?</h2><p class="lbl">'+(ch?"You chose <b>"+OUT[ch[0]]+"</b>. Pick it again to continue"+(s.finale?" to the epilogue":" to session "+(s.n+1))+"; a different outcome replaces what came after.":s.finale?"Choose the finale's outcome to reveal the epilogue.":"Your choice seeds session "+(s.n+1)+". Every outcome continues the story.")+'</p><div class="row"><button class="btn'+(ch==="S"?" chosen":"")+'" data-out="S">Success</button><button class="btn'+(ch&&ch[0]==="M"?" chosen":"")+'" data-act="mixed">Mixed…</button><button class="btn'+(ch==="F"?" chosen":"")+'" data-out="F">Failure</button></div>';
+    h+='<div class="costs'+(ch&&ch[0]==="M"?" on":"")+'" id="costs">'+(s.finale?'<button class="btn'+(ch==="M1"?" chosen":"")+'" data-out="M1">The doom is stopped, at a lasting price</button>':s.costs.map((c,i)=>'<button class="btn'+(ch==="M"+(i+1)?" chosen":"")+'" data-out="M'+(i+1)+'">Won, but: '+esc(c.text)+"</button>").join(""))+"</div></section>";}
   else h+='<section class="outcome"><h2>Want more?</h2><p class="lbl">This one-shot already holds a hidden doom and four more sessions. Nothing changes about the session you just played.</p><div class="row"><button class="btn pri" data-act="campaign">Continue as a campaign</button></div></section>';
   h+='<div class="tools"><button class="btn" data-act="md">Copy as Markdown</button><button class="btn" data-act="print">Print</button><button class="btn" data-act="another">Another like this</button></div>';
   $("#out").innerHTML=h;}
@@ -616,7 +642,7 @@ function toMD(C){const s=C.cur,r=C.root,v=s.villain,p=s.patron;let m="# "+s.titl
 
 const RK="winshot.campaigns";
 function loadRecent(){try{return JSON.parse(localStorage.getItem(RK))||[];}catch(e){return[];}}
-function save(C){try{const l=loadRecent().filter(x=>x.root!==C.root.code);l.unshift({root:C.root.code,code:fullCode(C,C.path),title:C.sessions[0].title,n:C.cur.n,one:C.root.standalone,done:C.done,t:Date.now()});localStorage.setItem(RK,JSON.stringify(l.slice(0,30)));}catch(e){}}
+function save(C){try{const l=loadRecent().filter(x=>x.root!==C.root.code);l.unshift({root:C.root.code,code:fullCode(C,C.path),title:C.sessions[0].title,n:C.sessions[C.sessions.length-1].n,one:C.root.standalone,done:C.done,t:Date.now()});localStorage.setItem(RK,JSON.stringify(l.slice(0,30)));}catch(e){}}
 function renderRecent(){const l=loadRecent().slice(0,6);$("#recent").innerHTML=l.length?"<h3>Your recent</h3>"+l.map(x=>'<a href="?c='+encodeURIComponent(x.code)+'" data-nav><span>'+esc(x.title)+"</span><small>"+(x.one?"one-shot":x.done?"campaign complete":"session "+x.n+" of "+MAXS)+"</small></a>").join(""):"";}
 
 function flash(btn,txt){const o=btn.textContent;btn.textContent=txt;setTimeout(()=>btn.textContent=o,1300);}
@@ -629,9 +655,13 @@ $("#lucky").addEventListener("click",()=>go(rootCode(resolve({}))));
 $("#qi").addEventListener("input",liveChips);
 $("#help").addEventListener("click",()=>$("#vocab").classList.toggle("on"));
 $("#vocab").innerHTML="<p><b>Level & party:</b> level 5, lvl5, 5th level · 4 players, party of 4</p><p><b>Where:</b> "+Object.values(BIOME).map(b=>b.w[0]).join(", ")+"</p><p><b>Tone:</b> "+Object.values(TONE).map(b=>b.w[0]).join(", ")+"</p><p><b>Adventure:</b> mystery, monster hunt, rescue, dungeon delve, cult ritual</p><p><b>Flags:</b> no sequel · no level up</p><p>Or paste a WinShot code. Anything you leave out is rolled for you.</p>";
-document.addEventListener("click",e=>{const a=e.target.closest("[data-nav]");if(a){e.preventDefault();go(new URL(a.href).searchParams.get("c"));return;}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-nav]");if(a){e.preventDefault();const q=new URL(a.href).searchParams;go(q.get("c"),true,q.get("v"));return;}
   const b=e.target.closest("button");if(!b||!current)return;const C=current;
-  if(b.dataset.out){go(fullCode(C,C.path.concat(b.dataset.out)));return;}
+  if(b.dataset.out){const out=b.dataset.out,vi=C.vi;
+    if(C.path[vi]===out){go(fullCode(C,C.path),true,Math.min(vi+2,C.sessions.length));return;}
+    if(C.path.length>vi){const a=vi+2,z=C.sessions.length,what=(a<=z?(a===z?"session "+a:"sessions "+a+"–"+z):"")+(C.done?(a<=z?" and ":"")+"the epilogue":"");
+      if(!confirm("Choosing a different outcome replaces "+what+". Continue?"))return;}
+    go(fullCode(C,C.path.slice(0,vi).concat(out)));return;}
   switch(b.dataset.act){
     case"mixed":$("#costs").classList.toggle("on");break;
     case"link":copy(location.href,b);break;
@@ -640,6 +670,8 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-nav]");if(
     case"campaign":go(rootCode(Object.assign({},C.root,{standalone:false})));break;
     case"another":go(rootCode(Object.assign({},C.root,{variant:variant()})));break;}});
 window.addEventListener("popstate",route);
+document.addEventListener("keydown",e=>{const C=current;if(!C||C.root.standalone||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  const d=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0,i=C.vi+d;if(!d||i<0||i>=C.sessions.length)return;go(fullCode(C,C.path),true,i+1);});
 let ex=0;$("#qi").placeholder=EXAMPLES[0];setInterval(()=>{if(document.body.classList.contains("home")){ex=(ex+1)%EXAMPLES.length;$("#qi").placeholder=EXAMPLES[ex];}},3500);
 route();
 /* ---- light / dark theme ---- */
