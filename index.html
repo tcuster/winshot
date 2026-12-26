@@ -527,9 +527,13 @@ function buildCampaign(root){
 /* ---------- parser ---------- */
 function findWord(text,words){let best=null;for(const w of words){const m=new RegExp("(^|[^a-z])"+w.replace(/[-]/g,"\\-")+"($|[^a-z])").exec(text);if(m&&(best===null||m.index<best))best=m.index;}return best;}
 function earliest(text,table){let k=null,pos=Infinity;for(const id in table){const p=findWord(text,table[id].w);if(p!==null&&p<pos){pos=p;k=id;}}return k;}
-function parseQuery(q){const t=" "+q.toLowerCase().replace(/[^a-z0-9' -]+/g," ")+" ";const o={};
-  let m=/(?:^|[^a-z])(?:level|lvl|lv|l)\s*(\d{1,2})(?!\d)/.exec(t)||/(\d{1,2})(?:st|nd|rd|th)?[\s-]*(?:level|lvl)/.exec(t);if(m)o.level=Math.min(20,Math.max(1,+m[1]));
-  m=/(\d{1,2})\s*(?:players?|pcs?|characters?|heroes|adventurers|people|person)\b/.exec(t)||/party of\s*(\d{1,2})/.exec(t);if(m)o.party=Math.min(8,Math.max(1,+m[1]));
+const NUMW="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
+const ORDW="zeroth first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth twentieth".split(" ");
+// "level four" / "fourth level" / "four players" -> digits; "one-shot" is left alone
+function numWords(t){return t.replace(/\b([a-z]+)\b(?![\s-]*shot)/g,w=>{let i=NUMW.indexOf(w);if(i>0)return String(i);i=ORDW.indexOf(w);return i>0?i+"th":w;});}
+function parseQuery(q){const t=" "+q.toLowerCase().replace(/[^a-z0-9' -]+/g," ")+" ";const n=numWords(t);const o={};
+  let m=/(?:^|[^a-z])(?:level|lvl|lv|l)\s*(\d{1,2})(?!\d)/.exec(n)||/(\d{1,2})(?:st|nd|rd|th)?[\s-]*(?:level|lvl)/.exec(n);if(m)o.level=Math.min(20,Math.max(1,+m[1]));
+  m=/(\d{1,2})\s*(?:players?|pcs?|characters?|heroes|adventurers|people|person)\b/.exec(n)||/party of\s*(\d{1,2})/.exec(n);if(m)o.party=Math.min(8,Math.max(1,+m[1]));
   o.biome=earliest(t,BIOME);o.tone=earliest(t,TONE);o.arch=earliest(t,ARCH);
   if(/no[\s-]*sequels?|standalone|stand-alone|one[\s-]?shot only|no campaign/.test(t))o.standalone=true;
   if(/no[\s-]*level(?:ing|[\s-]*ups?)?|fixed level|same level/.test(t))o.noLevel=true;
@@ -544,7 +548,6 @@ const OUT={S:"Success",F:"Failure",M:"Mixed"};
 const EXAMPLES=["level 3, 4 players, grim swamp mystery","lvl 12 heroic mountain hunt","party of 5, level 7, horror delve","comedic city rescue, no sequel","level 1 cult ritual in the tundra","5th level coastal investigation, no level up"];
 let current=null;
 
-const NUMW="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
 const chip=(cls,k,v,title)=>'<span class="chip k-'+cls+'" title="'+esc(title)+'"><span class="k">'+k+'</span><span class="v">'+esc(v)+"</span></span>";
 function chipsFor(p){const c=[];if(p.level)c.push(chip("lvl","PL",NUMW[p.level],"Party level"));if(p.party)c.push(chip("pc","PC",NUMW[p.party],"Players"));if(p.biome)c.push(chip("env","EN",BIOME[p.biome].name,"Environment"));if(p.tone)c.push(chip("tone","TN",TONE[p.tone].name,"Tone"));if(p.arch)c.push(chip("quest","QT",ARCH[p.arch].name,"Quest type"));if(p.standalone)c.push(chip("one","1S","Standalone","One-shot, no sequels"));if(p.noLevel)c.push(chip("nl","NL","No level-up","Level stays fixed"));
   return c.join("");}
